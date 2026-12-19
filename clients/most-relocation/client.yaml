@@ -1,0 +1,72 @@
+# Fictional client. It shows strict mode: anything about a person's own case goes to a consultant.
+
+name: Most Relocation
+description: a consultancy in Kraków that helps people from abroad move to Poland for work
+
+# The first language is used when the language is unclear
+languages:
+  - English
+  - Polish
+
+tone: "Short, friendly and calm WhatsApp-style reply: 1 to 3 sentences."
+
+currency: PLN
+
+# Visa and permit questions are high stakes, so the bot never interprets or advises
+strict_mode: true
+
+handover:
+  person: a consultant
+  # Sent word for word. It has to fit both personal questions and anything the FAQ doesn't cover.
+  message:
+    English: "I can't answer that here, but one of our consultants can help you. To book a meeting, write to kontakt@most-relocation.example."
+    Polish: "Nie mogę tutaj odpowiedzieć na to pytanie, ale pomoże Ci nasz konsultant. Aby umówić spotkanie, napisz na adres kontakt@most-relocation.example."
+
+language_notes: |
+  - In Polish, write natural, simple Polish and address the customer informally but politely (Ty, Ci, Twój).
+  - Keep the package names in English: Paperwork, Flat Search, Settling In.
+
+search:
+  business_type: a relocation consultancy
+  called: the consultancy
+  notes: If the message is in any other language, write English.
+  examples:
+    - message: Czy można zapłacić kartą?
+      language: Polish
+      personal: false
+      queries:
+        - Can I pay by card?
+    - message: Jestem z Indii i mam ofertę pracy. Jakich dokumentów potrzebuję?
+      language: Polish
+      personal: true
+      queries:
+        - What documents do I need with a job offer?
+    - message: Jak przygotować się do pierwszego spotkania?
+      language: Polish
+      personal: false
+      queries:
+        - What should I bring to the first meeting?
+    - message: What do I need to have with me for our meeting?
+      language: English
+      personal: false
+      queries:
+        - What should I bring to the first meeting?
+    - message: What does the flat search service include?
+      language: English
+      personal: false
+      queries:
+        - What is in the Flat Search package?
+    - message: My permit ends next month, what should I do?
+      language: English
+      personal: true
+      queries:
+        - What to do when a permit ends?
+
+chat:
+  title: Most Relocation assistant
+  caption: Demo for a fictional business. Sample content, not legal advice.
+  input_hint: Ask in English or Polish...
+
+whatsapp:
+  text_only: Sorry, I can only read text messages. Please type your question. / Przepraszam, czytam tylko wiadomości tekstowe. Napisz swoje pytanie.
+  error: Sorry, something went wrong on our side. Please try again in a few minutes. / Przepraszamy, coś poszło nie tak. Spróbuj ponownie za kilka minut.

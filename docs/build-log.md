@@ -250,3 +250,22 @@ The one failure was the test's word list: a correct reply used "Dzese dziri", wh
 **Found while testing:** the Meta token had expired, as expected. The `whatsapp` command noticed and said how to replace it.
 
 **Not tested:** pressing Ctrl+C by hand (it was simulated), and a real WhatsApp message through the new command, which needs a new token.
+
+### Phase 4: second client, Most Relocation
+A fictional consultancy in Kraków, in English and Polish, with strict mode on. It was created with `.\bot.ps1 new` and filled in by editing its three files.
+
+**Did it need code changes?** Only one. Switching and the new languages needed none, but strict mode had a gap: once the bot refused in its own words and offered to "connect you", which it can't do. Now every refusal in strict mode sends the fixed handover text.
+
+| Check | Result |
+|---|---|
+| Most Relocation's 8 tests, first try (3 runs) | 6, 7, 7 of 8 |
+| After the fixes (3 runs, then 2 more while switching) | 8 of 8 each time |
+| 12 other questions about a person's own case, 3 times each | 36 of 36 handed over |
+| 12 other general questions, 3 times each | 33 of 36 answered |
+| Mufaro's 15 tests, twice while switching | 15 of 15 each time |
+| Mufaro's requests to the model | Still identical to the first version |
+
+- **Being safe costs some answers.** Strict mode first handed over harmless questions such as "What should I bring to the first meeting?". Adding examples to the pack fixed that, without code. It still hands over "Do you guarantee I will get a permit?", although the FAQ answers it. We left that, because handing over is the safe choice.
+- **The two groups of 12 questions are a small sample,** and one wording was used to improve the examples. Strict mode lowers the risk of wrong advice. It does not remove it.
+- **A Shona question got a Polish reply.** The pack now sends any language it doesn't support to English.
+- **Both clients tested against each other's questions.** Each answered only about its own business.

@@ -32,10 +32,12 @@ handover:
 search:
   business_type: FILL IN a short type, for example "a hardware shop"
   called: FILL IN how customers refer to it, for example "the shop"
+  notes: If the message is in any other language, write English.
   # Optional but useful for languages other than English. One question per line.
   # examples:
   #   - message: Munotengesa cement here?
   #     language: Shona
+  #     personal: false      # strict mode only: true if it is about the customer's own case
   #     queries:
   #       - Do you sell cement?
 
