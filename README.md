@@ -13,6 +13,7 @@ Two fictional sample clients are included:
 - [Client pack reference](docs/CLIENT-PACK-REFERENCE.md): every setting explained
 - [WhatsApp setup](docs/whatsapp-plan.md): connecting a Meta test number
 - [Build log](docs/build-log.md): how it was built, what went wrong and what comes next
+- [Brief, Part 2](docs/brief-part-2.md): where things stand and the proposed next phases
 
 ## How it works
 

@@ -284,3 +284,6 @@ A fictional consultancy in Kraków, in English and Polish, with strict mode on. 
 1. A real WhatsApp message through `bot.ps1 whatsapp`, and one as Most Relocation. Both need a new Meta token.
 2. A fluent speaker's check of the Shona and Polish replies.
 3. The handover to a person, conversation memory and a permanent server (section 8).
+4. Ndebele is not supported. A Ndebele message could get a Shona reply (not tested).
+
+The proposed next phases are in [brief-part-2.md](brief-part-2.md).
