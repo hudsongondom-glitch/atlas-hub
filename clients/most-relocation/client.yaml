@@ -29,7 +29,7 @@ language_notes: |
 search:
   business_type: a relocation consultancy
   called: the consultancy
-  notes: If the message is in any other language, write English.
+  notes: Write Polish only if the message itself is in Polish. If it is in any other language, such as German, French or Ukrainian, write English.
   examples:
     - message: Czy można zapłacić kartą?
       language: Polish

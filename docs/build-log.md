@@ -267,5 +267,5 @@ A fictional consultancy in Kraków, in English and Polish, with strict mode on. 
 
 - **Being safe costs some answers.** Strict mode first handed over harmless questions such as "What should I bring to the first meeting?". Adding examples to the pack fixed that, without code. It still hands over "Do you guarantee I will get a permit?", although the FAQ answers it. We left that, because handing over is the safe choice.
 - **The two groups of 12 questions are a small sample,** and one wording was used to improve the examples. Strict mode lowers the risk of wrong advice. It does not remove it.
-- **A Shona question got a Polish reply.** The pack now sends any language it doesn't support to English.
+- **Shona and German questions got a Polish reply.** A note in the pack now tells the bot to use English for languages it doesn't support. The first wording still failed for one German sentence, so the note now names example languages. Checked with German, French, Shona, Spanish and Ukrainian.
 - **Both clients tested against each other's questions.** Each answered only about its own business.
