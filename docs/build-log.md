@@ -159,6 +159,8 @@ Checked on 19 December 2026. Check again before relying on them.
 
 ## 11. How to do it again
 
+> These are the steps for the first version. Use `.\bot.ps1` now: see [USER-GUIDE.md](USER-GUIDE.md).
+
 ### Set up from scratch
 
 From the `zim-faq-bot` folder, with an OpenAI key in the environment variable `OpenAI_Learn`:
@@ -269,3 +271,16 @@ A fictional consultancy in Kraków, in English and Polish, with strict mode on. 
 - **The two groups of 12 questions are a small sample,** and one wording was used to improve the examples. Strict mode lowers the risk of wrong advice. It does not remove it.
 - **Shona and German questions got a Polish reply.** A note in the pack now tells the bot to use English for languages it doesn't support. The first wording still failed for one German sentence, so the note now names example languages. Checked with German, French, Shona, Spanish and Ukrainian.
 - **Both clients tested against each other's questions.** Each answered only about its own business.
+
+### Phase 5: guides
+- Wrote `QUICKSTART.md`, `USER-GUIDE.md` and `CLIENT-PACK-REFERENCE.md`, and pointed the README to them.
+- **Checked against the code:** every field is in the reference with the right required/optional label, the YAML examples are valid, and all links and commands exist.
+- **Followed the "Add a new client" steps** with a practice client, "Mutare Hardware". It worked without code changes and passed 4 of 4 tests. It was then deleted.
+- **Tried the rollback commands** on a throwaway copy of the project.
+- **Found while writing:** `personal: "no"` in quotes would have counted as yes. `check` now reports it.
+- Each phase is committed and has a git tag, so it's possible to go back: `v1-mufaro-only`, `phase-2`, `phase-3`, `phase-4` and `phase-5`.
+
+### What is still open
+1. A real WhatsApp message through `bot.ps1 whatsapp`, and one as Most Relocation. Both need a new Meta token.
+2. A fluent speaker's check of the Shona and Polish replies.
+3. The handover to a person, conversation memory and a permanent server (section 8).

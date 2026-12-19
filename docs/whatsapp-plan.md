@@ -1,5 +1,7 @@
 # Phase 4 plan: WhatsApp test number
 
+> **Use this for the first-time Meta setup (Steps 1, 2 and 5).** To start the webhook and tunnel, run `.\bot.ps1 whatsapp` instead of the separate commands below. For daily use, see [USER-GUIDE.md](USER-GUIDE.md).
+
 Checked against Meta's docs on 2026-12-19. Step 3 is built and tested with fake messages. Connected on 2026-12-19: a real WhatsApp message got a reply.
 
 **Done means:** you send "Imarii tuk-tuk?" from your own WhatsApp to the test number and get the right answer back.

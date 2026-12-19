@@ -1,6 +1,18 @@
 # Zim FAQ Bot
 
-A proof-of-concept chatbot for **Mufaro Motors**, a fictional tuk-tuk and small-truck dealer in Harare. It answers customer questions from a one-page FAQ, in English or Shona. All prices and terms are samples.
+A chatbot that answers customer questions from a business's FAQ, in a chat screen or on WhatsApp. One engine serves any business: everything specific to a business is in its own folder, a "client pack".
+
+Two fictional sample clients are included:
+- **Mufaro Motors**, a tuk-tuk and small-truck dealer in Harare (English and Shona)
+- **Most Relocation**, a relocation consultancy in Kraków (English and Polish, strict mode)
+
+## Guides
+
+- [Quickstart](docs/QUICKSTART.md): the 5 commands used most
+- [User guide](docs/USER-GUIDE.md): daily use, adding a client, secrets and troubleshooting
+- [Client pack reference](docs/CLIENT-PACK-REFERENCE.md): every setting explained
+- [WhatsApp setup](docs/whatsapp-plan.md): connecting a Meta test number
+- [Build log](docs/build-log.md): how it was built, what went wrong and what comes next
 
 ## How it works
 
@@ -42,9 +54,9 @@ Copy `.env.example` to `.env` and change the values. Any provider with an OpenAI
 
 ## Known limits
 
-- Shona replies deliberately mix in English: facts such as dates, documents and vehicle terms stay in English, because the model makes mistakes when it translates them.
+- Mufaro's Shona replies deliberately mix in English: facts such as dates, documents and vehicle terms stay in English, because the model makes mistakes when it translates them.
 - Each message is answered on its own: the bot does not remember earlier messages.
-- It can offer a salesperson, but nothing hands the chat over to one yet.
+- It can offer a person, but nothing hands the chat over to one yet.
 
 ## WhatsApp
 
@@ -61,5 +73,3 @@ The webhook's own tests use fake messages and need no Meta account:
 ## Next step
 
 The bot answers on a WhatsApp test number, but only while the laptop, webhook and tunnel are running. Before real customers: a human handover, conversation memory, a long-lived access token and a permanent server.
-
-The full story, with problems, fixes and ideas, is in `docs/build-log.md`.

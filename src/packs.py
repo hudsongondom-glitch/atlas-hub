@@ -106,6 +106,10 @@ def settings_problems(settings):
         if not (isinstance(example, dict) and isinstance(example.get("message"), str) and isinstance(example.get("queries"), list)
                 and example["queries"] and all(isinstance(q, str) for q in example["queries"])):
             found.append(f"client.yaml: search example {number} needs a message, a language and at least one line under queries.")
+        elif not isinstance(example.get("personal", False), bool):
+            found.append(f"client.yaml: in search example {number}, 'personal' must be true or false, without quotes.")
+        elif set(example) - {"message", "language", "queries", "personal"}:
+            found.append(f"client.yaml: search example {number} has an unknown setting: {', '.join(map(str, set(example) - {'message', 'language', 'queries', 'personal'}))}. Check the spelling.")
         elif example.get("language") not in languages:
             found.append(f"client.yaml: search example {number} uses the language '{example.get('language')}', which is not in your languages list.")
     return found
