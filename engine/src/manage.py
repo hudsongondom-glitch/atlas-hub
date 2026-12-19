@@ -51,7 +51,7 @@ def active():
 
 def show_problems(slug, found):
     count = f"{len(found)} thing{'s' if len(found) != 1 else ''} to fix"
-    return f"'{slug}' has {count} in clients\\{slug}:\n" + "\n".join(f"  {n}. {p}" for n, p in enumerate(found, start=1)) + f"\n\nFix the files, then run:  .\\bot.ps1 check {slug}"
+    return f"'{slug}' has {count} in ..\\clients\\{slug}:\n" + "\n".join(f"  {n}. {p}" for n, p in enumerate(found, start=1)) + f"\n\nFix the files, then run:  .\\bot.ps1 check {slug}"
 
 
 def ready(words):
@@ -90,9 +90,9 @@ def cmd_new(words):
         stop("What is the new client called? For example:  .\\bot.ps1 new mutare-hardware")
     folder = CLIENTS_DIR / slug
     if folder.exists():
-        stop(f"A client called '{slug}' already exists, so nothing was changed. Choose another name, or edit the files in clients\\{slug}.")
+        stop(f"A client called '{slug}' already exists, so nothing was changed. Choose another name, or edit the files in ..\\clients\\{slug}.")
     shutil.copytree(CLIENTS_DIR / TEMPLATE, folder)
-    print(f"Created clients\\{slug}. Now replace every FILL IN, in this order:\n"
+    print(f"Created ..\\clients\\{slug}. Now replace every FILL IN, in this order:\n"
           "  1. faq.md        the questions and answers\n"
           "  2. client.yaml   name, languages, tone and handover wording\n"
           "  3. tests.yaml    questions to test the bot with\n\n"
