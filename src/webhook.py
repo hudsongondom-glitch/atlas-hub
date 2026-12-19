@@ -9,7 +9,8 @@ import httpx
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 
-from ask import answer   # Importing ask also loads the .env file
+from ask import answer
+from client import CLIENT   # Importing client also loads the .env file
 
 GRAPH_URL = "https://graph.facebook.com/v27.0"
 
@@ -27,8 +28,8 @@ PHONE_NUMBER_ID = setting("WHATSAPP_PHONE_NUMBER_ID")
 APP_SECRET = setting("WHATSAPP_APP_SECRET")
 VERIFY_TOKEN = setting("WHATSAPP_VERIFY_TOKEN")
 
-TEXT_ONLY = "Sorry, I can only read text messages. Please type your question. / Ndapota nyorai mubvunzo wenyu."
-ERROR_REPLY = "Sorry, something went wrong on our side. Please try again in a few minutes."
+TEXT_ONLY = CLIENT["whatsapp"]["text_only"]
+ERROR_REPLY = CLIENT["whatsapp"]["error"]
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)   # No public documentation pages
 seen_ids = deque(maxlen=1000)   # The last 1000 message IDs. Meta can send the same message twice

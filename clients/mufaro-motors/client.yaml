@@ -1,0 +1,69 @@
+# Everything the bot needs to know about this business, apart from the FAQ itself (faq.md).
+
+name: Mufaro Motors
+description: a tuk-tuk and small-truck dealer in Harare
+
+# Languages the bot may reply in. The first one is used when the language is unclear.
+languages: [English, Shona, Shona-English mix]
+
+tone: "Short, friendly WhatsApp-style reply: 1 to 3 sentences."
+
+# currency is left out on purpose: this FAQ already says USD next to its prices.
+
+# true = never interpret or advise, and send anything about a person's own case to a human
+strict_mode: false
+
+handover:
+  person: a salesperson
+  # Only strict mode sends these word for word. Otherwise the bot offers the person above in its own words.
+  message:
+    English: I don't have that information, but I can connect you to a salesperson.
+
+# Extra language rules. These fixed the Shona mistakes: facts stay in English, Shona holds the sentence together.
+language_notes: |
+  - Customers in Harare are bilingual. When replying in Shona, use Shona for the simple everyday words that hold the sentence together, and English for the rest.
+  - Copy these from the cards in English, never translated: days and times, time periods, document names, finance terms, vehicle parts and features ("new", "run on petrol", "public holidays", "guarantor", "late fee").
+  - If you are not sure of the correct Shona word, use the English word or phrase. Never invent a Shona word. Correct English is always better than wrong Shona.
+  - Still open in Shona, and never reply to a Shona message fully in English.
+  - For "we are closed", say "takavhara".
+  Shona style examples (patterns only, take the facts from the cards):
+  "Passenger tuk-tuk inoita [price], cargo tuk-tuk inoita [price]. Dzese are new and run on petrol."
+  "Tinovhura [days and times]. Takavhara [days]."
+  "Ehe, tinounza ku[place]. Delivery inoita [price] per km, uye inotora [time period]."
+  "Unoda [documents, in English]. Unodawo one guarantor, with a copy of their National ID."
+
+# Helps the bot turn a customer's message into a good English search of the FAQ
+search:
+  business_type: a vehicle dealer
+  called: the dealer
+  notes: Product and place names (tuk-tuk, EcoCash, Mutare) do not make a Shona message a mix.
+  examples:
+    - message: Munotengesa matayi here?
+      language: Shona
+      queries:
+        - Do you sell tyres?
+    - message: Munoendesa kuMutare here?
+      language: Shona
+      queries:
+        - Do you deliver to Mutare?
+    - message: Hesi, warranty yacho yakareba sei, and can I test drive?
+      language: Shona-English mix
+      queries:
+        - How long is the warranty?
+        - Can I take a test drive?
+
+# The Streamlit chat screen
+chat:
+  title: Mufaro Motors assistant
+  caption: Demo for a fictional business. All prices are samples.
+  input_hint: Ask in English or Shona...
+
+# Fixed WhatsApp replies
+whatsapp:
+  text_only: Sorry, I can only read text messages. Please type your question. / Ndapota nyorai mubvunzo wenyu.
+  error: Sorry, something went wrong on our side. Please try again in a few minutes.
+
+# Optional. Leave out to use the engine default.
+model:
+  answer: gpt-4o
+  search: gpt-4o

@@ -1,10 +1,12 @@
-from pathlib import Path
+import hashlib
+
 import chromadb
 
-ROOT = Path(__file__).resolve().parent.parent
-FAQ_FILE = ROOT / "data" / "faq.md"
+from client import CLIENT, ROOT
+
+FAQ_FILE = CLIENT["folder"] / "faq.md"
 DB_DIR = ROOT / "db"
-COLLECTION = "mufaro_faq"
+COLLECTION = f"faq_{CLIENT['slug']}"   # Each client has its own index, so two FAQs never mix
 
 
 def read_faq(path):
@@ -12,17 +14,18 @@ def read_faq(path):
     sections = path.read_text(encoding="utf-8").split("\n## ")[1:]   # [1:] skips the title and notice before the first question
     chunks = []
     for section in sections:
-        question, text = section.split("\n", 1)                      # First line = the question, the rest = the answer
+        question, _, text = section.partition("\n")                  # First line = the question, the rest = the answer
         chunks.append({"question": question.strip(), "text": f"{question.strip()}\n{text.strip()}"})
+    if not chunks:
+        raise SystemExit(f"No questions found in {path}. Start each question on its own line with '## '.")
     return chunks
 
 
-def store_chunks(chunks):
-    """Rebuild the collection from scratch, so deleted or edited questions don't linger."""
-    client = chromadb.PersistentClient(path=DB_DIR)
-    if COLLECTION in [c.name for c in client.list_collections()]:
-        client.delete_collection(COLLECTION)
-    collection = client.create_collection(COLLECTION)
+def store_chunks(db, chunks, fingerprint):
+    """Rebuild this client's index from scratch, so deleted or edited questions don't linger."""
+    if COLLECTION in [c.name for c in db.list_collections()]:
+        db.delete_collection(COLLECTION)
+    collection = db.create_collection(COLLECTION, metadata={"fingerprint": fingerprint})
     collection.add(
         ids=[f"faq-{i}" for i in range(len(chunks))],
         documents=[c["text"] for c in chunks],
@@ -31,6 +34,18 @@ def store_chunks(chunks):
     return collection
 
 
+def ensure_index(db):
+    """Rebuild the index only if the FAQ changed since last time. Returns True if it was rebuilt."""
+    chunks = read_faq(FAQ_FILE)
+    fingerprint = hashlib.sha256("\n".join(c["text"] for c in chunks).encode()).hexdigest()   # Any change to the text gives a different fingerprint
+    if COLLECTION in [c.name for c in db.list_collections()]:
+        collection = db.get_collection(COLLECTION)
+        if (collection.metadata or {}).get("fingerprint") == fingerprint and collection.count() == len(chunks):
+            return False
+    store_chunks(db, chunks, fingerprint)
+    return True
+
+
 if __name__ == "__main__":
-    collection = store_chunks(read_faq(FAQ_FILE))
-    print(f"Stored {collection.count()} questions in the database")
+    rebuilt = ensure_index(chromadb.PersistentClient(path=DB_DIR))
+    print(f"{CLIENT['name']}: {'search index rebuilt' if rebuilt else 'search index is already up to date'}")

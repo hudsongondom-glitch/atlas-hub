@@ -4,7 +4,9 @@ A proof-of-concept chatbot for **Mufaro Motors**, a fictional tuk-tuk and small-
 
 ## How it works
 
-1. `src/ingest.py` cuts `data/faq.md` at each `##` heading and stores the questions in ChromaDB.
+Everything about the business is in its folder in `clients/`: settings (`client.yaml`), knowledge (`faq.md`) and tests (`tests.yaml`). `ACTIVE_CLIENT` in `.env` picks the folder. The code in `src/` is the same for every business.
+
+1. `src/ingest.py` cuts the client's `faq.md` at each `##` heading and stores the questions in ChromaDB.
 2. `src/ask.py` has the LLM detect the language and write an English search query for each topic, finds the 5 closest FAQ answers per query, then replies in the customer's language. The translation step is there because the local search model barely understands Shona.
 3. `src/app.py` is the Streamlit chat screen.
 
@@ -13,11 +15,11 @@ A proof-of-concept chatbot for **Mufaro Motors**, a fictional tuk-tuk and small-
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
-.\.venv\Scripts\python src\ingest.py
+Copy-Item .env.example .env
 .\.venv\Scripts\python -m streamlit run src\app.py
 ```
 
-It needs an OpenAI key in the environment variable `OpenAI_Learn`. Run `ingest.py` again after every change to the FAQ.
+It needs an OpenAI key in the environment variable `OpenAI_Learn`. After changing the FAQ, restart the bot: the search index updates itself. Don't run the `Copy-Item` line if you already have a `.env`, because it would overwrite your settings.
 
 ## Test it
 

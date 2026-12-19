@@ -2,6 +2,8 @@
 
 Built 18 to 19 December 2026 by Hudson and Claude Code.
 
+Sections 1 to 12 describe the first version, which only knew Mufaro Motors. Section 13 covers the split into an engine and client packs, which moved some files (for example `data/faq.md` is now `clients/mufaro-motors/faq.md`).
+
 ## 1. Summary
 
 **Goal:** a bot that answers "Mari yei tuk-tuk?" or "How much is a tuk-tuk?" correctly, in the language of the question.
@@ -191,11 +193,7 @@ For a new Meta app, follow `whatsapp-plan.md` from Step 1, including the link in
 
 ### Make a bot for another business
 
-1. Replace `data/faq.md`, with one `##` heading per question.
-2. Change the business name and description in `RULES` and `SEARCH_RULES` (`src/ask.py`), and the title in `src/app.py`.
-3. Update the Shona examples in `RULES` to fit the new subject.
-4. Run `src\ingest.py` again.
-5. Rewrite the questions in `tests/test_bot.py`, run them at least three times, and have a Shona speaker read the replies.
+See section 13. This no longer needs code changes.
 
 ## 12. Words worth knowing
 
@@ -208,3 +206,33 @@ For a new Meta app, follow `whatsapp-plan.md` from Step 1, including the link in
 | HMAC signature | A wax seal: it shows who sent the message and that nobody changed it |
 | Prompt injection | A customer message that tries to give the bot new orders |
 | Regression test | A check you rerun after each change, to see that old things still work |
+
+## 13. Engine and client packs
+
+**Goal:** switch the bot to another business by choosing a folder, not by editing code.
+
+### Phase 1: plan
+Listed everything specific to Mufaro Motors. Most of it was in the two prompts in `ask.py`.
+
+### Phase 2: the split
+- Everything about Mufaro Motors moved to `clients/mufaro-motors/`: `client.yaml`, `faq.md` and `tests.yaml`.
+- `ACTIVE_CLIENT` in `.env` picks the business. Each client has its own search index.
+- `src/client.py` loads the pack and `src/prompts.py` builds the prompts from it.
+- The index rebuilds itself when the FAQ changes, so it can't go stale.
+
+**Did Mufaro change?** No. The prompts and FAQ text sent to the model for 13 sample messages (26 requests) are identical, character for character.
+
+| | Before | After |
+|---|---|---|
+| Requests to the model | 26 | 26 identical |
+| Bot tests, 3 runs | 15, 15, 15 of 15 | 15, 14, 15 of 15 |
+| Bot tests, 3 more runs after fixing the check | | 15, 15, 15 of 15 |
+| Webhook tests | 12 of 12 | 12 of 12 |
+
+The one failure was the test's word list: a correct reply used "Dzese dziri", which the list didn't know. Those words were added.
+
+**Strict mode:** the first LLM call marks each message as "personal" or "general". For personal ones, the code sends the client's fixed handover text and the model never writes an answer. The same text is sent when the FAQ has no answer. The marking is done by a model, so it can still be wrong sometimes.
+
+**Problem found:** a `?` inside square brackets breaks a YAML file. Client packs therefore use one item per line for questions.
+
+**Decision:** Mufaro has no `currency` setting. Its FAQ already says USD, and adding the setting would have changed the prompt.

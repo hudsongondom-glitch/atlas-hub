@@ -1,6 +1,7 @@
 import streamlit as st
 
 from ask import answer
+from client import CLIENT, get
 
 
 def show(text):
@@ -8,8 +9,8 @@ def show(text):
     st.markdown(text.replace("$", r"\$"))
 
 
-st.title("Mufaro Motors assistant")
-st.caption("Demo for a fictional business. All prices are samples.")
+st.title(CLIENT["chat"]["title"])
+st.caption(get(CLIENT, "chat.caption", ""))
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
@@ -18,7 +19,7 @@ for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         show(msg["content"])
 
-question = st.chat_input("Ask in English or Shona...")
+question = st.chat_input(get(CLIENT, "chat.input_hint", "Type your question..."))
 if question:
     st.session_state.messages.append({"role": "user", "content": question})
     with st.chat_message("user"):
