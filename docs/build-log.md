@@ -236,3 +236,17 @@ The one failure was the test's word list: a correct reply used "Dzese dziri", wh
 **Problem found:** a `?` inside square brackets breaks a YAML file. Client packs therefore use one item per line for questions.
 
 **Decision:** Mufaro has no `currency` setting. Its FAQ already says USD, and adding the setting would have changed the prompt.
+
+### Phase 3: simple commands
+- `bot.ps1` is the only command needed: `list`, `new`, `use`, `check`, `test`, `chat` and `whatsapp`. The logic is in `src/manage.py`.
+- `clients/_template/` is the starting point for a new client. `src/packs.py` finds mistakes in a pack and explains them in plain English.
+- `use` refuses a pack with mistakes and keeps the old client active. It changes only the `ACTIVE_CLIENT` line in `.env`.
+- `whatsapp` checks the Meta token first, starts the webhook and the tunnel, and prints the new address if Meta has a different one.
+- The webhook now prints "Message received", which was missing when we searched for the lost messages in Phase 4 of the first version.
+- The chat screen now opens only on this laptop. Before, others on the same Wi-Fi could reach it.
+
+**Tested:** every command, 13 typical editing mistakes, both PowerShell 7 and Windows PowerShell 5.1, and starting and stopping the chat and WhatsApp. Mufaro's requests to the model are still identical to the first version.
+
+**Found while testing:** the Meta token had expired, as expected. The `whatsapp` command noticed and said how to replace it.
+
+**Not tested:** pressing Ctrl+C by hand (it was simulated), and a real WhatsApp message through the new command, which needs a new token.

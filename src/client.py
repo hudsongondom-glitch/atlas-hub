@@ -1,39 +1,24 @@
 """Loads the active client pack: the folder in clients/ named by ACTIVE_CLIENT in .env."""
 import os
-from pathlib import Path
 
-import yaml
 from dotenv import load_dotenv
 
-ROOT = Path(__file__).resolve().parent.parent
-CLIENTS_DIR = ROOT / "clients"
-REQUIRED = ["name", "description", "languages", "tone", "strict_mode", "handover.person", "handover.message",
-            "search.business_type", "search.called", "chat.title", "whatsapp.text_only", "whatsapp.error"]
+import packs
+from packs import CLIENTS_DIR, ROOT, get   # noqa: F401  (the other files import these from here)
 
 
 def load(slug):
-    """Read one client's settings. Stops with a plain message if something essential is missing."""
-    folder = CLIENTS_DIR / slug
-    if not slug or not (folder / "client.yaml").is_file():
-        names = ", ".join(p.parent.name for p in sorted(CLIENTS_DIR.glob("*/client.yaml")) if p.parent.name != "_template")
-        raise SystemExit(f"Client '{slug}' was not found. Set ACTIVE_CLIENT in .env to one of: {names}")
+    """Read one client's settings. Stops with a plain message if something is wrong."""
+    if slug not in packs.names():
+        raise SystemExit(f"Client '{slug}' was not found. To choose one, run:  .\\bot.ps1 use <name>   Available: {', '.join(packs.names())}")
     try:
-        settings = yaml.safe_load((folder / "client.yaml").read_text(encoding="utf-8")) or {}
-    except yaml.YAMLError as error:
-        raise SystemExit(f"clients/{slug}/client.yaml has a formatting mistake: {error}")
-    missing = [field for field in REQUIRED if get(settings, field) in (None, "", [], {})]
-    if missing:
-        raise SystemExit(f"clients/{slug}/client.yaml is missing: {', '.join(missing)}. Add these fields and try again.")
-    return {**settings, "slug": slug, "folder": folder}
-
-
-def get(settings, path, default=None):
-    """Read a nested setting by its dotted name, for example get(settings, 'handover.person')."""
-    for key in path.split("."):
-        if not isinstance(settings, dict) or settings.get(key) is None:
-            return default
-        settings = settings[key]
-    return settings
+        settings = packs.read_yaml(CLIENTS_DIR / slug / "client.yaml")
+        found = packs.settings_problems(settings)
+    except packs.PackError as error:
+        found = [str(error)]
+    if found:
+        raise SystemExit(f"The client pack '{slug}' has mistakes:\n  - " + "\n  - ".join(found))
+    return {**settings, "slug": slug, "folder": CLIENTS_DIR / slug}
 
 
 load_dotenv(ROOT / ".env")

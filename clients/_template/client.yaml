@@ -1,0 +1,56 @@
+# Settings for one business. Replace every FILL IN, then run:  .\bot.ps1 check <name>
+# Tip: if a text contains a colon (:) or a hash (#), put "double quotes" around all of it.
+
+name: FILL IN the business name
+description: FILL IN what it is and where, for example "a hardware shop in Mutare"
+
+# Languages the bot may reply in. The first one is used when the language is unclear.
+# If customers mix two languages, add a line such as:  - Shona-English mix
+languages:
+  - English
+
+tone: "Short, friendly WhatsApp-style reply: 1 to 3 sentences."
+
+# Optional: remove the # if the FAQ shows prices without saying the currency
+# currency: USD
+
+# true = never interpret or advise, and send anything about a person's own case to a human.
+# Use true for health, legal, immigration or money questions.
+strict_mode: false
+
+handover:
+  person: a member of our team
+  # Strict mode sends these word for word. Add one line per language.
+  message:
+    English: I can't answer that here, but a member of our team can help you.
+
+# Optional: extra language rules, such as words the bot must not translate
+# language_notes: |
+#   - Keep product names in English.
+
+# Helps the bot turn a customer's message into a good English search of the FAQ
+search:
+  business_type: FILL IN a short type, for example "a hardware shop"
+  called: FILL IN how customers refer to it, for example "the shop"
+  # Optional but useful for languages other than English. One question per line.
+  # examples:
+  #   - message: Munotengesa cement here?
+  #     language: Shona
+  #     queries:
+  #       - Do you sell cement?
+
+# The chat screen
+chat:
+  title: FILL IN the title, for example "Mutare Hardware assistant"
+  caption: Ask us anything about our products and services.
+  input_hint: Type your question...
+
+# Fixed WhatsApp replies
+whatsapp:
+  text_only: Sorry, I can only read text messages. Please type your question.
+  error: Sorry, something went wrong on our side. Please try again in a few minutes.
+
+# Optional: remove the # signs to choose other AI models for this client
+# model:
+#   answer: gpt-4o
+#   search: gpt-4o

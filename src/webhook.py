@@ -56,6 +56,7 @@ async def receive(request: Request, background: BackgroundTasks):
         if message["id"] in seen_ids:
             continue
         seen_ids.append(message["id"])
+        print("Message received")
         background.add_task(handle, message)
     return {"status": "ok"}
 

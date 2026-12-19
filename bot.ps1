@@ -1,0 +1,45 @@
+# The one command for the bot. Run .\bot.ps1 to see what it can do.
+param(
+    [string]$Command = "help",
+    [Parameter(ValueFromRemainingArguments = $true)][string[]]$Name
+)
+
+$help = @"
+Usage:  .\bot.ps1 <command>
+
+  list             Show all clients and which one is active
+  new <name>       Create a new client from the template
+  use <name>       Switch to a client
+  check [name]     Look for mistakes in a client (the active one if you give no name)
+  test             Run the active client's tests
+  chat             Open the chat screen for the active client
+  whatsapp         Start WhatsApp for the active client
+"@
+
+$commands = "list", "new", "use", "check", "test", "chat", "whatsapp"
+if ($Command -eq "help") { Write-Host $help; exit 0 }
+if ($Command -notin $commands) {
+    Write-Host "There is no command called '$Command'.`n"
+    Write-Host $help
+    exit 1
+}
+
+$python = Join-Path $PSScriptRoot ".venv\Scripts\python.exe"
+if (-not (Test-Path $python)) {
+    Write-Host "The bot is not installed yet. Run these two lines in $PSScriptRoot, then try again:"
+    Write-Host "  python -m venv .venv"
+    Write-Host "  .\.venv\Scripts\python -m pip install -r requirements.txt"
+    exit 1
+}
+
+# Show Polish and Shona text correctly, then put the window's setting back
+$oldEncoding = [Console]::OutputEncoding
+try {
+    [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+    & $python (Join-Path $PSScriptRoot "src\manage.py") $Command.ToLower() @Name
+    $code = $LASTEXITCODE
+}
+finally {
+    [Console]::OutputEncoding = $oldEncoding
+}
+exit $code

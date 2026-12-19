@@ -12,22 +12,27 @@ Everything about the business is in its folder in `clients/`: settings (`client.
 
 ## Run it (Windows PowerShell)
 
+First time only. Skip the last line if you already have a `.env`, because it would overwrite your settings:
+
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
 Copy-Item .env.example .env
-.\.venv\Scripts\python -m streamlit run src\app.py
 ```
 
-It needs an OpenAI key in the environment variable `OpenAI_Learn`. After changing the FAQ, restart the bot: the search index updates itself. Don't run the `Copy-Item` line if you already have a `.env`, because it would overwrite your settings.
+It needs an OpenAI key in the environment variable `OpenAI_Learn`. After that, one script does everything:
 
-## Test it
+| Command | What it does |
+|---|---|
+| `.\bot.ps1 list` | Shows all clients and which one is active |
+| `.\bot.ps1 new <name>` | Creates a client from the template |
+| `.\bot.ps1 use <name>` | Switches to a client |
+| `.\bot.ps1 check` | Looks for mistakes in the client's files |
+| `.\bot.ps1 test` | Runs the client's tests and prints a pass/fail table |
+| `.\bot.ps1 chat` | Opens the chat screen |
+| `.\bot.ps1 whatsapp` | Starts WhatsApp and prints the address Meta needs |
 
-```powershell
-.\.venv\Scripts\python tests\test_bot.py
-```
-
-Prints a pass/fail table, then every reply. The checks cover key facts only, so a Shona speaker should read the Shona replies.
+The test checks cover key facts only, so a speaker should read the replies that are not in English.
 
 ## Use another model
 
@@ -45,12 +50,13 @@ Copy `.env.example` to `.env` and change the values. Any provider with an OpenAI
 
 `src/webhook.py` receives WhatsApp messages and sends the bot's replies. Setup steps are in `docs/whatsapp-plan.md`.
 
+Start it with `.\bot.ps1 whatsapp`. One test number serves one client at a time: whichever is active.
+
+The webhook's own tests use fake messages and need no Meta account:
+
 ```powershell
-.\.venv\Scripts\python -m uvicorn webhook:app --app-dir src --port 8000
 .\.venv\Scripts\python tests\test_webhook.py
 ```
-
-The first line starts it and needs the four `WHATSAPP_` settings in `.env`. The second tests it with fake messages and needs no Meta account.
 
 ## Next step
 
