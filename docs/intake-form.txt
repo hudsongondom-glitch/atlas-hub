@@ -1,0 +1,78 @@
+# Atlas Hub: new client form
+# Write each answer on the empty line(s) under its [heading]. Keep the headings exactly as they are.
+# Lines starting with # are notes and are ignored. You can delete the 'For example' lines.
+# Then run:  .\bot.ps1 new <client-name> -From <this file>
+
+[Business name]
+# For example: Harare Hardware
+
+
+[What does it do, and where?]
+# One sentence.
+# For example: a hardware and building supplies shop in Avondale, Harare
+
+
+[What type of business is it?]
+# A few words.
+# For example: a hardware shop
+
+
+[Which languages do customers write in?]
+# Separate them with commas. Put the main one first. Write 'Shona-English mix' if they mix.
+# For example: English, Shona
+
+
+[Opening hours]
+# Include weekends and public holidays.
+# For example: Monday to Friday 8am to 5pm, Saturday 8am to 1pm, closed on Sundays and public holidays
+
+
+[Address]
+# Add parking or landmarks if useful.
+# For example: 12 Lomagundi Road, Avondale, Harare. Free parking in front of the shop.
+
+
+[Main prices]
+# Write the currency next to each price.
+# For example: A 50 kg bag of cement is USD 12. A 6 m roofing sheet is USD 9.
+
+
+[How can customers pay?]
+# For example: Cash in USD, EcoCash and bank transfer
+
+
+[Delivery, returns or warranty]
+# Leave empty if it doesn't apply.
+# For example: We deliver in Harare for USD 10. Unused items can be returned within 7 days with the receipt.
+
+
+[Who takes over when the bot can't answer?]
+# Start with 'a' or 'our'.
+# For example: a salesperson
+
+
+[How does a customer reach that person?]
+# A phone number, email or visit that really works, and when.
+# For example: Call or WhatsApp 0771 234 567, Monday to Saturday during opening hours
+
+
+[Currency of your prices]
+# Leave empty if every price already says it.
+# For example: USD
+
+
+[Is this about health, law, immigration or money advice?]
+# Answer yes or no. Yes means the bot never advises and always hands personal cases to a person.
+# For example: no
+
+
+[One question customers ask that the bot should NOT answer]
+# Something the business wants a person to handle.
+# For example: Can you give me a discount if I buy 100 bags?
+
+
+[More questions and answers]
+# Write each question on a line starting with Q: and its answer on the next line starting with A:
+# For example: Q: Do you cut timber to size?
+# For example: A: Yes, for free when you buy the timber from us.
+

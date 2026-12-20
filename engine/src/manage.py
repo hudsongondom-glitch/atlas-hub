@@ -12,6 +12,7 @@ from pathlib import Path
 import httpx
 from dotenv import dotenv_values
 
+import onboard
 import packs
 from packs import CLIENTS_DIR, ROOT, TEMPLATE
 
@@ -85,18 +86,94 @@ def cmd_list(words):
 
 
 def cmd_new(words):
+    """Create a client from a short interview, from a filled-in form (--from), or as a blank copy of the template (--blank)."""
+    form = None
+    if "--from" in words:
+        at = words.index("--from")
+        if at + 1 >= len(words):
+            stop("Which form? For example:  .\\bot.ps1 new mutare-hardware -From ..\\docs\\examples\\harare-hardware-form.txt")
+        form, words = Path(words[at + 1]), words[:at] + words[at + 2:]
+    blank = "--blank" in words
+    words = [w for w in words if w != "--blank"]
+
     slug = folder_name(" ".join(words))
     if not slug:
         stop("What is the new client called? For example:  .\\bot.ps1 new mutare-hardware")
     folder = CLIENTS_DIR / slug
     if folder.exists():
         stop(f"A client called '{slug}' already exists, so nothing was changed. Choose another name, or edit the files in ..\\clients\\{slug}.")
-    shutil.copytree(CLIENTS_DIR / TEMPLATE, folder)
-    print(f"Created ..\\clients\\{slug}. Now replace every FILL IN, in this order:\n"
-          "  1. faq.md        the questions and answers\n"
-          "  2. client.yaml   name, languages, tone and handover wording\n"
-          "  3. tests.yaml    questions to test the bot with\n\n"
-          f"Then run:\n  .\\bot.ps1 check {slug}\n  .\\bot.ps1 use {slug}")
+
+    if blank:
+        shutil.copytree(CLIENTS_DIR / TEMPLATE, folder)
+        print(f"Created ..\\clients\\{slug}. Now replace every FILL IN, in this order:\n"
+              "  1. faq.md        the questions and answers\n"
+              "  2. client.yaml   name, languages, tone and handover wording\n"
+              "  3. tests.yaml    questions to test the bot with\n\n"
+              f"Then run:\n  .\\bot.ps1 check {slug}\n  .\\bot.ps1 use {slug}")
+        return
+
+    if form:
+        if not form.is_file():
+            stop(f"There is no form at {form}. Check the path. A blank form is in ..\\docs\\intake-form.txt")
+        try:
+            answers = onboard.read_form(packs.read_text(form))
+        except (onboard.FormError, packs.PackError) as error:
+            stop(f"{error}\nNothing was created.")
+        gaps = onboard.missing(answers)
+        if gaps:
+            stop("The form still needs these answers: " + "; ".join(f"[{g}]" for g in gaps) + "\nNothing was created.")
+    else:
+        answers = interview()
+
+    folder.mkdir()
+    for file_name, text in onboard.build_pack(answers).items():
+        (folder / file_name).write_text(text, encoding="utf-8")
+    print(f"\nCreated ..\\clients\\{slug} with client.yaml, faq.md, tests.yaml and your answers in intake.txt.")
+    found = packs.problems(slug)
+    if found:
+        stop(show_problems(slug, found))
+    print(f"No mistakes found. Next:\n"
+          f"  1. Read ..\\clients\\{slug}\\faq.md once and correct anything that sounds wrong.\n"
+          f"  2. .\\bot.ps1 use {slug}\n"
+          f"  3. .\\bot.ps1 chat     (ask it a few questions yourself)\n"
+          f"  4. .\\bot.ps1 test     (uses the real AI model, costs a few cents)")
+
+
+def interview():
+    """Ask the intake questions one by one. Press Enter to skip an optional one, Ctrl+C to stop without creating anything."""
+    print("Answer each question and press Enter. Press Enter on its own to skip one that is optional.\n"
+          "Press Ctrl+C to stop: nothing is created until the last question.\n")
+    answers = {}
+    try:
+        for key, heading, help_text, example in onboard.QUESTIONS:
+            print(f"{heading}" + (" (needed)" if key in onboard.REQUIRED else ""))
+            if help_text:
+                print(f"  {help_text}")
+            if key == "extra":
+                answers[key] = ask_pairs()
+                continue
+            print(f"  For example: {example}")
+            answer = input("> ").strip()
+            while key in onboard.REQUIRED and not answer:
+                answer = input("  This one is needed. > ").strip()
+            answers[key] = answer
+            print()
+    except (KeyboardInterrupt, EOFError):
+        stop("\nStopped. Nothing was created.")
+    return answers
+
+
+def ask_pairs():
+    """Ask for extra questions and answers until the user presses Enter on an empty question."""
+    lines = []
+    while True:
+        question = input("  Question (or Enter to finish) > ").strip()
+        if not question:
+            return "\n".join(lines)
+        answer = ""
+        while not answer:
+            answer = input("  Answer > ").strip()
+        lines += [f"Q: {question}", f"A: {answer}"]
 
 
 def cmd_use(words):

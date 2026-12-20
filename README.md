@@ -40,7 +40,7 @@ It needs an OpenAI key in the environment variable `OpenAI_Learn`. After that, o
 | Command | What it does |
 |---|---|
 | `.\bot.ps1 list` | Shows all clients and which one is active |
-| `.\bot.ps1 new <name>` | Creates a client from the template |
+| `.\bot.ps1 new <name>` | Creates a client from a few questions, or from a filled-in intake form with `-From` |
 | `.\bot.ps1 use <name>` | Switches to a client |
 | `.\bot.ps1 check` | Looks for mistakes in the client's files |
 | `.\bot.ps1 test` | Runs the client's tests and prints a pass/fail table |
@@ -72,6 +72,7 @@ The webhook's own tests use fake messages and need no Meta account:
 ```powershell
 .\.venv\Scripts\python tests\test_webhook.py
 .\.venv\Scripts\python tests\test_meta_address.py
+.\.venv\Scripts\python tests\test_onboard.py
 ```
 
 ## Next step

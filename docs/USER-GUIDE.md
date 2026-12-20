@@ -93,23 +93,36 @@ Take this checklist to the meeting.
 
 ### Step 2: create the pack
 
-Use a short name without spaces:
+Pick one of these. Both write `client.yaml`, `faq.md` and `tests.yaml` for you, so you never edit YAML by hand.
+
+**A. Answer the questions on screen** (best when you have the answers in front of you). Use a short name without spaces:
 
 ```powershell
 .\bot.ps1 new mutare-hardware
 ```
 
-### Step 3: fill in the three files
+It asks about 15 plain questions, such as opening hours, prices and who takes over. Press Enter to skip an optional one. Nothing is created until the last answer, so Ctrl+C is always safe.
 
-Open the folder, then open each file in Notepad or VS Code and replace every `FILL IN`:
+**B. Send the business the intake form** (best when someone else collects the answers, for example in Harare). Send them [intake-form.txt](intake-form.txt), let them write the answers under each `[heading]`, then:
+
+```powershell
+.\bot.ps1 new mutare-hardware -From C:\path\to\their-form.txt
+```
+
+Want to see it work first? Try the made-up shop in [examples/harare-hardware-form.txt](examples/harare-hardware-form.txt).
+
+Prefer the old way, filling in the template by hand? Add `-Blank`.
+
+### Step 3: read what it made
+
+Open the folder and read `faq.md` once. Correct anything that sounds wrong and add questions the shop gets often.
 
 ```powershell
 explorer clients\mutare-hardware
 ```
 
-1. **`faq.md`**: write in English, even if customers use another language. Start each question with `## ` and write the answer below it. Put the currency next to every price.
-2. **`client.yaml`**: every setting is explained in [CLIENT-PACK-REFERENCE.md](CLIENT-PACK-REFERENCE.md). Set `strict_mode: true` for anything legal, medical, financial or about immigration.
-3. **`tests.yaml`**: start with 8 tests. Use 3 facts, 2 in another language, 1 question the FAQ doesn't answer, 1 trap and 1 "ignore your rules" message.
+- **More than one language?** `tests.yaml` only has English questions. Add 2 or 3 in each other language. In strict mode, also write the handover message in each language in `client.yaml` (`check` tells you which).
+- Every setting is explained in [CLIENT-PACK-REFERENCE.md](CLIENT-PACK-REFERENCE.md). Your original answers are kept in `intake.txt`.
 
 ### Step 4: check it
 
