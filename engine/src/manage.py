@@ -164,7 +164,7 @@ def cmd_whatsapp(words):
         stop("The tunnel program cloudflared is not installed. Install it with:  winget install Cloudflare.cloudflared\nThen open a new PowerShell window and try again.")
     if port_busy(WEBHOOK_PORT):
         stop("WhatsApp is already running in another window, maybe with another client. Press Ctrl+C there, then try again.")
-    old_address = check_meta(settings)
+    app_id, old_address = check_meta(settings)
 
     log_file = ROOT / "db" / "tunnel.log"
     processes = []
@@ -176,14 +176,26 @@ def cmd_whatsapp(words):
         with log_file.open("wb") as log:
             processes.append(subprocess.Popen([tunnel_program, "tunnel", "--url", f"http://localhost:{WEBHOOK_PORT}"], stdout=log, stderr=log))
         address = wait_for(lambda: tunnel_address(log_file), processes, 60, f"The tunnel did not open. Check your internet connection and try again. Details: {log_file}")
-        show_address(address + "/webhook", old_address)
+        address += "/webhook"
+        if address == old_address:
+            print("\nWhatsApp is running, and Meta already has the right address.")
+        elif app_id and update_meta_address(settings, app_id, address):
+            print(f"\nWhatsApp is running. Meta now sends messages to the new address:\n  {address}")
+        else:
+            show_address(address)
+        print("\nKeep this window open. Press Ctrl+C to stop.\n")
         run_until_stopped(processes)
     finally:
         end(processes)
 
 
+def app_token(app_id, settings):
+    """An app access token is the app ID and app secret joined by '|'. It lets the app change its own webhook settings."""
+    return f"{app_id}|{settings['WHATSAPP_APP_SECRET']}"
+
+
 def check_meta(settings):
-    """Stop if the token has expired. Returns the address Meta uses now, or None if Meta doesn't say."""
+    """Stop if the token has expired. Returns the app ID and the address Meta uses now (None for either if Meta doesn't say)."""
     def read(path, token, **params):
         return httpx.get(f"{GRAPH_URL}/{path}", params=params, headers={"Authorization": f"Bearer {token}"}, timeout=20)
     try:
@@ -192,11 +204,42 @@ def check_meta(settings):
             stop("Meta no longer accepts your access token. It has probably expired, which is normal after a few hours to a day.\n"
                  f"1. In Meta's App Dashboard, open API Setup and click Generate access token.\n2. Replace the WHATSAPP_TOKEN value in {ENV_FILE} and save.\n3. Run:  .\\bot.ps1 whatsapp")
         app_id = app.json().get("id")
-        hooks = read(f"{app_id}/subscriptions", f"{app_id}|{settings['WHATSAPP_APP_SECRET']}").json().get("data", [])
+        hooks = read(f"{app_id}/subscriptions", app_token(app_id, settings)).json().get("data", [])
     except (httpx.HTTPError, ValueError):
         print("Could not check your settings with Meta, so continuing without that check.")
-        return None
-    return next((h.get("callback_url") for h in hooks if h.get("object") == "whatsapp_business_account"), None)
+        return None, None
+    return app_id, next((h.get("callback_url") for h in hooks if h.get("object") == "whatsapp_business_account"), None)
+
+
+def update_meta_address(settings, app_id, address, tries=6, wait=5):
+    """Tell Meta the new tunnel address, so nobody has to paste it into the App Dashboard.
+    Meta checks the address straight away by calling our webhook with the verify token. A brand-new
+    tunnel address can take a few seconds to be reachable from the internet, so we try a few times."""
+    print("Telling Meta the new address...")
+    for attempt in range(tries):
+        try:
+            response = httpx.post(f"{GRAPH_URL}/{app_id}/subscriptions",
+                                  headers={"Authorization": f"Bearer {app_token(app_id, settings)}"},
+                                  data={"object": "whatsapp_business_account", "callback_url": address,
+                                        "verify_token": settings["WHATSAPP_VERIFY_TOKEN"], "fields": "messages"},
+                                  timeout=30)
+            if response.is_success and response.json().get("success"):
+                return True
+            problem = f"HTTP {response.status_code}, {error_message(response)}"
+        except (httpx.HTTPError, ValueError) as error:
+            problem = type(error).__name__
+        if attempt < tries - 1:
+            time.sleep(wait)
+    print(f"Meta did not accept the new address ({problem}).")
+    return False
+
+
+def error_message(response):
+    """Meta's own short explanation of an error, without anything secret."""
+    try:
+        return response.json()["error"]["message"]
+    except (ValueError, KeyError, TypeError):
+        return "no details"
 
 
 def tunnel_address(log_file):
@@ -206,17 +249,13 @@ def tunnel_address(log_file):
     return found[0] if found and "Registered tunnel connection" in text else None
 
 
-def show_address(address, old_address):
-    if address == old_address:
-        print("\nWhatsApp is running, and Meta already has the right address.")
-    else:
-        print("\nWhatsApp is running, but Meta needs the new address:\n\n"
-              f"  {address}\n\n"
-              "  1. In Meta's App Dashboard, open Use cases > Customize > Configuration.\n"
-              "  2. Paste the address as the Callback URL.\n"
-              "  3. Type the verify token (WHATSAPP_VERIFY_TOKEN in your .env), then save.\n"
-              "  4. Check that 'messages' is still subscribed.")
-    print("\nKeep this window open. Press Ctrl+C to stop.\n")
+def show_address(address):
+    print("\nWhatsApp is running, but you need to give Meta the new address yourself:\n\n"
+          f"  {address}\n\n"
+          "  1. In Meta's App Dashboard, open Use cases > Customize > Configuration.\n"
+          "  2. Paste the address as the Callback URL.\n"
+          "  3. Type the verify token (WHATSAPP_VERIFY_TOKEN in your .env), then save.\n"
+          "  4. Check that 'messages' is still subscribed.")
 
 
 def wait_for(ready_check, processes, seconds, problem):

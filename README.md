@@ -45,7 +45,7 @@ It needs an OpenAI key in the environment variable `OpenAI_Learn`. After that, o
 | `.\bot.ps1 check` | Looks for mistakes in the client's files |
 | `.\bot.ps1 test` | Runs the client's tests and prints a pass/fail table |
 | `.\bot.ps1 chat` | Opens the chat screen |
-| `.\bot.ps1 whatsapp` | Starts WhatsApp and prints the address Meta needs |
+| `.\bot.ps1 whatsapp` | Starts WhatsApp and gives Meta the new address by itself |
 
 The test checks cover key facts only, so a speaker should read the replies that are not in English.
 
@@ -71,6 +71,7 @@ The webhook's own tests use fake messages and need no Meta account:
 
 ```powershell
 .\.venv\Scripts\python tests\test_webhook.py
+.\.venv\Scripts\python tests\test_meta_address.py
 ```
 
 ## Next step
