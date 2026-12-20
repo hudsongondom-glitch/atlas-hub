@@ -4,8 +4,8 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parent.parent
-CLIENTS_DIR = ROOT / "clients"
+ROOT = Path(__file__).resolve().parent.parent          # the engine/ folder: code, .env and db/
+CLIENTS_DIR = ROOT.parent / "clients"                  # client packs sit next to engine/, at the top of the repo
 TEMPLATE = "_template"
 
 # Every allowed field: (required?, kind). CLIENT-PACK-REFERENCE.md explains each one

@@ -17,13 +17,15 @@ Two fictional sample clients are included:
 
 ## How it works
 
-Everything about the business is in its folder in `clients/`: settings (`client.yaml`), knowledge (`faq.md`) and tests (`tests.yaml`). `ACTIVE_CLIENT` in `.env` picks the folder. The code in `src/` is the same for every business.
+Everything about the business is in its folder in `clients/`: settings (`client.yaml`), knowledge (`faq.md`) and tests (`tests.yaml`). `ACTIVE_CLIENT` in `.env` picks the folder. The code in `engine/` is the same for every business.
 
-1. `src/ingest.py` cuts the client's `faq.md` at each `##` heading and stores the questions in ChromaDB.
-2. `src/ask.py` has the LLM detect the language and write an English search query for each topic, finds the 5 closest FAQ answers per query, then replies in the customer's language. The translation step is there because the local search model barely understands Shona.
-3. `src/app.py` is the Streamlit chat screen.
+1. `engine/src/ingest.py` cuts the client's `faq.md` at each `##` heading and stores the questions in ChromaDB.
+2. `engine/src/ask.py` has the LLM detect the language and write an English search query for each topic, finds the 5 closest FAQ answers per query, then replies in the customer's language. The translation step is there because the local search model barely understands Shona.
+3. `engine/src/app.py` is the Streamlit chat screen.
 
 ## Run it (Windows PowerShell)
+
+Run every command from the `engine/` folder (`cd engine`). Client packs live in `clients/` at the top of the repo.
 
 First time only. Skip the last line if you already have a `.env`, because it would overwrite your settings:
 
@@ -61,7 +63,7 @@ Copy `.env.example` to `.env` and change the values. Any provider with an OpenAI
 
 ## WhatsApp
 
-`src/webhook.py` receives WhatsApp messages and sends the bot's replies. Setup steps are in `docs/whatsapp-plan.md`.
+`engine/src/webhook.py` receives WhatsApp messages and sends the bot's replies. Setup steps are in `docs/whatsapp-plan.md`.
 
 Start it with `.\bot.ps1 whatsapp`. One test number serves one client at a time: whichever is active.
 
