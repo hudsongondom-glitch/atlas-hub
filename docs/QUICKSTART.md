@@ -38,11 +38,12 @@ cd C:\Users\hudso\Documents\GitHub\05-Learning-Development\Sandbox\zim-faq-bot
 .\bot.ps1 test
 ```
 
-## Two more for later
+## Three more for later
 
 | Command | What it does |
 |---|---|
-| `.\bot.ps1 new <name>` | Creates a new client |
+| `.\bot.ps1 new <name>` | Creates a new client by asking you a few questions (or `-From form.txt`) |
+| `.\bot.ps1 import <name> <files>` | Turns a price list, menu or web page into FAQ questions (asks before adding) |
 | `.\bot.ps1 whatsapp` | Starts WhatsApp for the active client |
 
 Forgot a command? Run `.\bot.ps1` on its own.

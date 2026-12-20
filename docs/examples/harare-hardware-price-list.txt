@@ -1,0 +1,18 @@
+HARARE HARDWARE - PRICE LIST (December)
+MADE-UP SAMPLE for testing .\bot.ps1 import. This shop and these prices do not exist.
+
+BUILDING
+Cement 50kg ............ USD 12
+River sand, per tonne .. USD 25
+Common bricks, per 1000  USD 90
+
+PLUMBING
+PVC pipe 110mm x 6m .... USD 14
+Geyser 150L ............ USD 210 (installation not included)
+
+SOLAR
+450W panel ............. USD 95
+5kWh lithium battery ... USD 1,150
+
+Orders over USD 300 get free delivery anywhere in Harare.
+Lay-by: pay 30% now and the rest within 30 days.
