@@ -113,6 +113,20 @@ Want to see it work first? Try the made-up shop in [examples/harare-hardware-for
 
 Prefer the old way, filling in the template by hand? Add `-Blank`.
 
+### Step 2b (optional): add facts from their documents
+
+Got a price list, menu, flyer or website from the business? Let the AI turn it into FAQ questions:
+
+```powershell
+.\bot.ps1 import mutare-hardware C:\Downloads\price-list.pdf https://mutarehardware.co.zw
+```
+
+- It reads PDF, Word (.docx), .txt, .md, .csv and .html files, and web pages. For Excel, save as CSV first. Scans and photos have no text to read, so type the important parts into a .txt file.
+- It shows the new questions and asks before adding them to `faq.md`. Press Enter to keep them in `faq-import.md` instead, to edit first.
+- It skips questions `faq.md` already has, so you can run it again when prices change.
+- It uses the AI model from `.env` once, which costs a little. **Check every price and number it writes**: the AI can make mistakes.
+- Updated an older copy of the bot? Run `.\.venv\Scripts\python -m pip install -r requirements.txt` once, to add the PDF reader.
+
 ### Step 3: read what it made
 
 Open the folder and read `faq.md` once. Correct anything that sounds wrong and add questions the shop gets often.

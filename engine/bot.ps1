@@ -13,6 +13,9 @@ Usage:  .\bot.ps1 <command>
   new <name>       Create a new client by answering a few questions
                    -From <form.txt>  use a filled-in intake form instead (blank form: ..\docs\intake-form.txt)
                    -Blank            copy the empty template and fill it in by hand
+  import <name> <files or web addresses>
+                   Turn the business's documents (PDF, Word, text, web page) into FAQ questions.
+                   Shows them first and asks before adding them to faq.md. Uses the AI model: costs a little.
   use <name>       Switch to a client
   check [name]     Look for mistakes in a client (the active one if you give no name)
   test             Run the active client's tests
@@ -20,7 +23,7 @@ Usage:  .\bot.ps1 <command>
   whatsapp         Start WhatsApp for the active client
 "@
 
-$commands = "list", "new", "use", "check", "test", "chat", "whatsapp"
+$commands = "list", "new", "import", "use", "check", "test", "chat", "whatsapp"
 if ($Command -eq "help") { Write-Host $help; exit 0 }
 if ($Command -notin $commands) {
     Write-Host "There is no command called '$Command'.`n"

@@ -12,6 +12,7 @@ from pathlib import Path
 import httpx
 from dotenv import dotenv_values
 
+import docimport
 import onboard
 import packs
 from packs import CLIENTS_DIR, ROOT, TEMPLATE
@@ -134,9 +135,10 @@ def cmd_new(words):
         stop(show_problems(slug, found))
     print(f"No mistakes found. Next:\n"
           f"  1. Read ..\\clients\\{slug}\\faq.md once and correct anything that sounds wrong.\n"
-          f"  2. .\\bot.ps1 use {slug}\n"
-          f"  3. .\\bot.ps1 chat     (ask it a few questions yourself)\n"
-          f"  4. .\\bot.ps1 test     (uses the real AI model, costs a few cents)")
+          f"  2. Have a price list, menu or website? Add its facts with:  .\\bot.ps1 import {slug} <files or web address>\n"
+          f"  3. .\\bot.ps1 use {slug}\n"
+          f"  4. .\\bot.ps1 chat     (ask it a few questions yourself)\n"
+          f"  5. .\\bot.ps1 test     (uses the real AI model, costs a few cents)")
 
 
 def interview():
@@ -202,6 +204,52 @@ def set_active(slug):
     if not count:
         new = line + (b"\r\n" if b"\r\n" in data else b"\n") + data
     ENV_FILE.write_bytes(new)
+
+
+def cmd_import(words):
+    """Turn a business's documents into new FAQ questions, show them, and add them to faq.md only after a yes."""
+    if len(words) < 2:
+        stop("Which client, and which documents? For example:\n  .\\bot.ps1 import mutare-hardware C:\\Downloads\\price-list.pdf https://mutarehardware.co.zw")
+    slug, sources = pick(words[:1]), words[1:]
+    folder = CLIENTS_DIR / slug
+    try:
+        settings = packs.read_yaml(folder / "client.yaml")
+        existing = [card["question"] for card in packs.read_faq(folder / "faq.md")] if (folder / "faq.md").is_file() else []
+        documents = docimport.read_sources(sources)
+    except (packs.PackError, docimport.DocError) as error:
+        stop(f"{error}\nNothing was changed.")
+    missing_basics = [path for path in ("name", "description") if not isinstance(settings.get(path), str) or "FILL IN" in settings[path]]
+    if missing_basics:
+        stop(f"Fill in {' and '.join(missing_basics)} in ..\\clients\\{slug}\\client.yaml first: the AI needs to know what the business is.")
+
+    print(f"Read {len(sources)} document{'s' if len(sources) != 1 else ''}: {len(documents):,} characters.\n"
+          "Writing FAQ questions with the AI model. This costs a little and can take a minute...\n")
+    try:
+        reply = docimport.ask_model(settings, existing, documents)
+    except docimport.DocError as error:
+        stop(str(error))
+    except Exception as error:   # The OpenAI library has many error types: no internet, wrong key, no credit, unknown model
+        stop(f"The AI model could not be reached ({type(error).__name__}: {error}).\nCheck your internet, the API key and LLM_MODEL in .env. Nothing was changed.")
+
+    cards = docimport.new_cards(reply, existing)
+    if not cards:
+        stop("The documents had no new questions for faq.md. Nothing was changed.")
+    draft = folder / "faq-import.md"
+    draft.write_text(f"# Draft FAQ questions from: {', '.join(sources)}\n{docimport.cards_text(cards)}", encoding="utf-8")
+    print(docimport.cards_text(cards))
+    print(f"{len(cards)} new question{'s' if len(cards) != 1 else ''}. Check every price, time and number against the documents: the AI can make mistakes.")
+    if input("Add them to faq.md now? Type yes to add, or press Enter to keep them only in faq-import.md > ").strip().lower() not in ("yes", "y"):
+        print(f"\nNothing was added. The questions are in ..\\clients\\{slug}\\faq-import.md: edit them, copy the ones you want into faq.md, then delete that file.")
+        return
+    faq = folder / "faq.md"
+    old = packs.read_text(faq) if faq.is_file() else f"# {settings['name']}: Frequently Asked Questions\n"
+    faq.write_text(old.rstrip("\n") + "\n" + docimport.cards_text(cards), encoding="utf-8")
+    draft.unlink()
+    print(f"\nAdded {len(cards)} question{'s' if len(cards) != 1 else ''} to ..\\clients\\{slug}\\faq.md.")
+    found = packs.problems(slug)
+    if found:
+        stop(show_problems(slug, found))
+    print(f"No mistakes found. To use them, run:  .\\bot.ps1 use {slug}   then  .\\bot.ps1 chat")
 
 
 def cmd_check(words):
@@ -370,7 +418,7 @@ def end(processes):
         process.wait(timeout=10)
 
 
-COMMANDS = {"list": cmd_list, "new": cmd_new, "use": cmd_use, "check": cmd_check, "test": cmd_test, "chat": cmd_chat, "whatsapp": cmd_whatsapp}
+COMMANDS = {"list": cmd_list, "new": cmd_new, "import": cmd_import, "use": cmd_use, "check": cmd_check, "test": cmd_test, "chat": cmd_chat, "whatsapp": cmd_whatsapp}
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
