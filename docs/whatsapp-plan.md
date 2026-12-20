@@ -59,7 +59,7 @@ Also: add `fastapi` to `requirements.txt`, add the four names without values to 
 | | cloudflared (recommended for the first try) | ngrok |
 |---|---|---|
 | Setup | Already installed on this laptop | Install, plus a free account |
-| Address | Changes at each restart, so you paste it into Meta again | Stays the same |
+| Address | Changes at each restart (`bot.ps1 whatsapp` updates Meta for you) | Stays the same |
 
 ```powershell
 cloudflared tunnel --url http://localhost:8000

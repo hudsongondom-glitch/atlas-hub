@@ -59,7 +59,7 @@ Your browser opens http://localhost:8501. Only your laptop can open it. Press **
 ```
 
 1. If it says your token has expired, see [Token expired](#token-expired).
-2. It prints a new address. Paste it into Meta, following the steps on the screen.
+2. It gives Meta the new tunnel address by itself and says `Meta now sends messages to the new address`. If Meta refuses, it prints the address and the steps to paste it in by hand.
 3. Leave the window open. You'll see `Message received` and `Reply sent` as people write.
 4. Press **Ctrl+C** to stop.
 
@@ -178,7 +178,7 @@ You have **one** test number, so it can only be one business at a time: whicheve
 | Number | Meta's shared test number | Their own WhatsApp Business number |
 | Who can write | Only phones you added | Anyone |
 | Where it runs | Your laptop, while it's on | A server that is always on |
-| Meta token | Expires within about a day | A long-lived "system user" token |
+| Meta token | A permanent "system user" token (see [Get a token that never expires](#get-a-token-that-never-expires)) | A system user token in the client's own Meta business |
 | Clients | One at a time | One running bot per client, each with its own number and secrets |
 | Reaching a person | The bot only gives contact details or offers help | The handover must really work. Meta's policy requires it |
 
@@ -277,22 +277,38 @@ Look at the window where `.\bot.ps1 whatsapp` is running, then send a new messag
 | `Reply sent` | Meta accepted it | Check the phone's internet, and that you're in the right chat |
 
 If nothing new appears, check these in order:
-1. Does the address in Meta match the one in the window? See [Tunnel address changed](#tunnel-address-changed).
+1. Did the window say `Meta now sends messages to the new address`? If not, see [Tunnel address changed](#tunnel-address-changed).
 2. Is **messages** still subscribed on Meta's **Configuration** page?
 3. Did you write to the test number, from a phone you added?
 4. Is this a new Meta app? Then it must be linked to the WhatsApp account. See Step 5 in [whatsapp-plan.md](whatsapp-plan.md).
 
 ### Token expired
 
-The test token stops working after a few hours to a day. This is normal.
+The test token from **API Setup** stops working after a few hours to a day. The fix is to switch once to a token that never expires.
 
-1. In Meta's App Dashboard, open **API Setup** and click **Generate access token**.
-2. Run `notepad .env`, replace the text after `WHATSAPP_TOKEN=`, and save.
-3. Stop WhatsApp with **Ctrl+C** and start it again.
+### Get a token that never expires
+
+A **system user** is a robot account in your Meta business. Its token doesn't log out, so you set it once. It's free.
+
+1. Open [Meta Business Settings](https://business.facebook.com/settings) and pick the business that owns your app.
+2. Go to **Users > System users** and click **Add**. Give it a name such as `atlas-bot` and the **Admin** role.
+3. Select it, click **Assign assets**, and give it **full control** of:
+   - your app (under **Apps**)
+   - your WhatsApp account (under **WhatsApp accounts**)
+4. Click **Generate token**. Pick your app, set **Token expiration** to **Never**, and tick these two permissions:
+   - `whatsapp_business_messaging` (send replies)
+   - `whatsapp_business_management` (manage the account)
+5. Copy the token straight away. Meta shows it only once.
+6. Run `notepad .env`, replace the text after `WHATSAPP_TOKEN=`, and save.
+7. Stop WhatsApp with **Ctrl+C** and start it again.
+
+Treat this token like a password: it never expires, so anyone who has it can send messages as your business. Keep it only in `.env`. If it ever leaks, open the system user and click **Revoke tokens**, then make a new one.
+
+If you can't make a system user yet, the short fix still works: in **API Setup**, click **Generate access token** and paste it into `.env` as above.
 
 ### Tunnel address changed
 
-The free tunnel gets a new address **every time** you start WhatsApp.
+The free tunnel gets a new address **every time** you start WhatsApp. `.\bot.ps1 whatsapp` normally gives it to Meta by itself, using the app secret and verify token in `.env`. Only if it says `Meta did not accept the new address` do you need to do it by hand:
 
 1. Copy the address printed by `.\bot.ps1 whatsapp`.
 2. In Meta, open **Use cases > Customize > Configuration**.
