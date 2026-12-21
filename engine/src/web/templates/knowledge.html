@@ -1,0 +1,28 @@
+{% extends "app_base.html" %}
+{% block title %}Knowledge{% endblock %}
+{% block content %}
+<h1>What your assistant knows</h1>
+<p class="lead">Your assistant answers only from these {{ cards|length }} questions. Keep prices and hours up to date here.</p>
+<div class="row"><input type="search" placeholder="Search questions..." data-filter=".kcard" class="grow"><a class="btn btn-ghost" href="/app/documents">Add from documents</a><a class="btn" href="#add">+ New question</a></div>
+<div class="klist">
+  {% for card in cards %}
+  <details class="kcard card">
+    <summary><strong>{{ card.question }}</strong><span class="muted">{{ card.answer[:110] }}{% if card.answer|length > 110 %}…{% endif %}</span></summary>
+    <form method="post" action="/app/knowledge" class="stack">
+      <input type="hidden" name="index" value="{{ loop.index0 }}">
+      <label>Question<input name="question" value="{{ card.question }}" required></label>
+      <label>Answer<textarea name="answer" rows="4" required>{{ card.answer }}</textarea></label>
+      <div class="row"><button class="btn" name="action" value="save">Save</button><button class="btn btn-danger btn-ghost" name="action" value="delete" data-confirm="Delete this question?">Delete</button></div>
+    </form>
+  </details>
+  {% endfor %}
+</div>
+<section id="add" class="card">
+  <h2>Add a question</h2>
+  <form method="post" action="/app/knowledge" class="stack">
+    <label>Question<input name="question" placeholder="Write it the way a customer would ask" required></label>
+    <label>Answer<textarea name="answer" rows="3" placeholder="1 to 4 short sentences. Write the currency next to every price." required></textarea></label>
+    <button class="btn" name="action" value="add">Add question</button>
+  </form>
+</section>
+{% endblock %}

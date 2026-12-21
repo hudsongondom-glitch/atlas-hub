@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Help{% endblock %}
+{% block content %}
+<article class="prose">
+  <h1>Help</h1>
+  <details open><summary>How long does setup take?</summary><p>About 5 minutes for the questions, plus a minute or two if you upload documents.</p></details>
+  <details><summary>Which documents can I upload?</summary><p>PDF, Word (.docx), text, CSV and web pages. For Excel, choose <em>File &gt; Save As &gt; CSV</em> first. For a photo of a price list, type it into a text file.</p></details>
+  <details><summary>The assistant gave a wrong answer. What do I do?</summary><p>Open <em>Knowledge</em>, find the question, correct the answer and press Save. The assistant uses the new answer from the next message.</p></details>
+  <details><summary>Which languages does it speak?</summary><p>You choose them during setup. English and Shona work well. It always answers in the customer's language when it is one of yours.</p></details>
+  <details><summary>What happens to my customers' messages?</summary><p>The assistant reads each message to reply to it. Atlas Hub only counts messages; it does not store phone numbers or message text.</p></details>
+  <details><summary>Do I need a Meta (Facebook) account for WhatsApp?</summary><p>Not to try it: the <em>demo phone</em> connector shows how it works without one. To connect a real WhatsApp number, our team helps you set up the Meta part.</p></details>
+  <details><summary>Does it cost anything?</summary><p>The pilot month is free. After that, a small monthly plan based on how many messages you receive.</p></details>
+  <h2>Still stuck?</h2>
+  <p>Contact the Atlas Hub team in Harare. During the pilot we set everything up with you.</p>
+</article>
+{% endblock %}

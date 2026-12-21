@@ -1,0 +1,50 @@
+# Atlas Hub: new client form, filled in for a MADE-UP shop so you can test onboarding.
+# Harare Hardware does not exist. Every price, address and number below is a sample.
+# Try it:  .\bot.ps1 new harare-hardware -From ..\docs\examples\harare-hardware-form.txt
+
+[Business name]
+Harare Hardware
+
+[What does it do, and where?]
+a hardware and building supplies shop in Avondale, Harare
+
+[What type of business is it?]
+hardware shop
+
+[Which languages do customers write in?]
+English, Shona, Shona-English mix
+
+[Opening hours]
+Monday to Friday 8am to 5pm, Saturday 8am to 1pm. Closed on Sundays and public holidays.
+
+[Address]
+12 Lomagundi Road, Avondale, Harare. Free parking in front of the shop.
+
+[Main prices]
+A 50 kg bag of cement is USD 12. A 6 m roofing sheet is USD 9. A 20 litre tin of white paint is USD 35.
+
+[How can customers pay?]
+Cash in USD, EcoCash (USD wallet) and bank transfer.
+
+[Delivery, returns or warranty]
+We deliver anywhere in Harare for USD 10, on the next working day. Unused items can be returned within 7 days with the receipt.
+
+[Who takes over when the bot can't answer?]
+salesperson
+
+[How does a customer reach that person?]
+Call or WhatsApp 0771 000 000 during opening hours
+
+[Currency of your prices]
+
+[Is this about health, law, immigration or money advice?]
+no
+
+[One question customers ask that the bot should NOT answer]
+Can you give me a discount if I buy 100 bags of cement?
+
+[More questions and answers]
+Q: Do you cut timber to size?
+A: Yes, for free when you buy the timber from us.
+Q: Do you sell solar panels?
+A: Yes. A 450 W solar panel is USD 95. We can recommend an installer.

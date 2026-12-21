@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block body_class %}app{% endblock %}
+{% block page %}
+<div class="app-layout">
+  <aside class="sidebar">
+    {% if biz %}
+    <div class="biz-card">
+      <div class="biz-name">{{ biz.name }}</div>
+      {% if businesses|length > 1 %}
+      <details class="switcher"><summary>Switch business</summary>
+        {% for b in businesses %}{% if b.slug != biz.slug %}
+        <form method="post" action="/app/switch/{{ b.slug }}"><button class="link">{{ b.name }}</button></form>
+        {% endif %}{% endfor %}
+      </details>
+      {% endif %}
+    </div>
+    {% set done = steps|selectattr('done')|list|length %}
+    {% if done < steps|length %}
+    <div class="side-steps">
+      <div class="side-label">Getting started · {{ done }} of {{ steps|length }}</div>
+      <div class="progress"><span style="width: {{ (done / steps|length * 100)|round }}%"></span></div>
+      <ol>{% for s in steps %}<li class="{{ 'done' if s.done }}"><a href="{{ s.url }}">{{ s.title }}</a></li>{% endfor %}</ol>
+    </div>
+    {% endif %}
+    {% endif %}
+    <nav class="sidenav">
+      {% if biz %}
+      <a href="/app" {% if path == '/app' %}aria-current="page"{% endif %}>🏠 Overview</a>
+      <a href="/app/try" {% if path == '/app/try' %}aria-current="page"{% endif %}>💬 Try your assistant</a>
+      <a href="/app/knowledge" {% if path == '/app/knowledge' %}aria-current="page"{% endif %}>📚 Knowledge</a>
+      <a href="/app/documents" {% if path == '/app/documents' %}aria-current="page"{% endif %}>📄 Add documents</a>
+      <a href="/app/connectors" {% if path.startswith('/app/connectors') %}aria-current="page"{% endif %}>🔌 Connectors</a>
+      <a href="/app/activity" {% if path == '/app/activity' %}aria-current="page"{% endif %}>📈 Activity</a>
+      <a href="/app/hours" {% if path == '/app/hours' %}aria-current="page"{% endif %}>🕗 Opening hours</a>
+      {% endif %}
+      <a href="/app/setup" {% if path == '/app/setup' %}aria-current="page"{% endif %}>➕ {{ 'Add another business' if biz else 'Set up your business' }}</a>
+      {% if user.is_admin %}<a href="/admin" {% if path == '/admin' %}aria-current="page"{% endif %}>🛠️ Admin: all businesses</a>{% endif %}
+    </nav>
+  </aside>
+  <main class="app-main">
+    {% include "_flash.html" %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

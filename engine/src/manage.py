@@ -12,12 +12,14 @@ from pathlib import Path
 import httpx
 from dotenv import dotenv_values
 
+import docimport
+import onboard
 import packs
 from packs import CLIENTS_DIR, ROOT, TEMPLATE
 
 ENV_FILE = ROOT / ".env"
 GRAPH_URL = "https://graph.facebook.com/v27.0"
-CHAT_PORT, WEBHOOK_PORT = 8501, 8000
+CHAT_PORT, WEBHOOK_PORT, SITE_PORT = 8501, 8000, 8080
 CHILD_ENV = {**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8"}
 
 
@@ -85,18 +87,95 @@ def cmd_list(words):
 
 
 def cmd_new(words):
+    """Create a client from a short interview, from a filled-in form (--from), or as a blank copy of the template (--blank)."""
+    form = None
+    if "--from" in words:
+        at = words.index("--from")
+        if at + 1 >= len(words):
+            stop("Which form? For example:  .\\bot.ps1 new mutare-hardware -From ..\\docs\\examples\\harare-hardware-form.txt")
+        form, words = Path(words[at + 1]), words[:at] + words[at + 2:]
+    blank = "--blank" in words
+    words = [w for w in words if w != "--blank"]
+
     slug = folder_name(" ".join(words))
     if not slug:
         stop("What is the new client called? For example:  .\\bot.ps1 new mutare-hardware")
     folder = CLIENTS_DIR / slug
     if folder.exists():
         stop(f"A client called '{slug}' already exists, so nothing was changed. Choose another name, or edit the files in ..\\clients\\{slug}.")
-    shutil.copytree(CLIENTS_DIR / TEMPLATE, folder)
-    print(f"Created ..\\clients\\{slug}. Now replace every FILL IN, in this order:\n"
-          "  1. faq.md        the questions and answers\n"
-          "  2. client.yaml   name, languages, tone and handover wording\n"
-          "  3. tests.yaml    questions to test the bot with\n\n"
-          f"Then run:\n  .\\bot.ps1 check {slug}\n  .\\bot.ps1 use {slug}")
+
+    if blank:
+        shutil.copytree(CLIENTS_DIR / TEMPLATE, folder)
+        print(f"Created ..\\clients\\{slug}. Now replace every FILL IN, in this order:\n"
+              "  1. faq.md        the questions and answers\n"
+              "  2. client.yaml   name, languages, tone and handover wording\n"
+              "  3. tests.yaml    questions to test the bot with\n\n"
+              f"Then run:\n  .\\bot.ps1 check {slug}\n  .\\bot.ps1 use {slug}")
+        return
+
+    if form:
+        if not form.is_file():
+            stop(f"There is no form at {form}. Check the path. A blank form is in ..\\docs\\intake-form.txt")
+        try:
+            answers = onboard.read_form(packs.read_text(form))
+        except (onboard.FormError, packs.PackError) as error:
+            stop(f"{error}\nNothing was created.")
+        gaps = onboard.missing(answers)
+        if gaps:
+            stop("The form still needs these answers: " + "; ".join(f"[{g}]" for g in gaps) + "\nNothing was created.")
+    else:
+        answers = interview()
+
+    folder.mkdir()
+    for file_name, text in onboard.build_pack(answers).items():
+        (folder / file_name).write_text(text, encoding="utf-8")
+    print(f"\nCreated ..\\clients\\{slug} with client.yaml, faq.md, tests.yaml and your answers in intake.txt.")
+    found = packs.problems(slug)
+    if found:
+        stop(show_problems(slug, found))
+    print(f"No mistakes found. Next:\n"
+          f"  1. Read ..\\clients\\{slug}\\faq.md once and correct anything that sounds wrong.\n"
+          f"  2. Have a price list, menu or website? Add its facts with:  .\\bot.ps1 import {slug} <files or web address>\n"
+          f"  3. .\\bot.ps1 use {slug}\n"
+          f"  4. .\\bot.ps1 chat     (ask it a few questions yourself)\n"
+          f"  5. .\\bot.ps1 test     (uses the real AI model, costs a few cents)")
+
+
+def interview():
+    """Ask the intake questions one by one. Press Enter to skip an optional one, Ctrl+C to stop without creating anything."""
+    print("Answer each question and press Enter. Press Enter on its own to skip one that is optional.\n"
+          "Press Ctrl+C to stop: nothing is created until the last question.\n")
+    answers = {}
+    try:
+        for key, heading, help_text, example in onboard.QUESTIONS:
+            print(f"{heading}" + (" (needed)" if key in onboard.REQUIRED else ""))
+            if help_text:
+                print(f"  {help_text}")
+            if key == "extra":
+                answers[key] = ask_pairs()
+                continue
+            print(f"  For example: {example}")
+            answer = input("> ").strip()
+            while key in onboard.REQUIRED and not answer:
+                answer = input("  This one is needed. > ").strip()
+            answers[key] = answer
+            print()
+    except (KeyboardInterrupt, EOFError):
+        stop("\nStopped. Nothing was created.")
+    return answers
+
+
+def ask_pairs():
+    """Ask for extra questions and answers until the user presses Enter on an empty question."""
+    lines = []
+    while True:
+        question = input("  Question (or Enter to finish) > ").strip()
+        if not question:
+            return "\n".join(lines)
+        answer = ""
+        while not answer:
+            answer = input("  Answer > ").strip()
+        lines += [f"Q: {question}", f"A: {answer}"]
 
 
 def cmd_use(words):
@@ -125,6 +204,52 @@ def set_active(slug):
     if not count:
         new = line + (b"\r\n" if b"\r\n" in data else b"\n") + data
     ENV_FILE.write_bytes(new)
+
+
+def cmd_import(words):
+    """Turn a business's documents into new FAQ questions, show them, and add them to faq.md only after a yes."""
+    if len(words) < 2:
+        stop("Which client, and which documents? For example:\n  .\\bot.ps1 import mutare-hardware C:\\Downloads\\price-list.pdf https://mutarehardware.co.zw")
+    slug, sources = pick(words[:1]), words[1:]
+    folder = CLIENTS_DIR / slug
+    try:
+        settings = packs.read_yaml(folder / "client.yaml")
+        existing = [card["question"] for card in packs.read_faq(folder / "faq.md")] if (folder / "faq.md").is_file() else []
+        documents = docimport.read_sources(sources)
+    except (packs.PackError, docimport.DocError) as error:
+        stop(f"{error}\nNothing was changed.")
+    missing_basics = [path for path in ("name", "description") if not isinstance(settings.get(path), str) or "FILL IN" in settings[path]]
+    if missing_basics:
+        stop(f"Fill in {' and '.join(missing_basics)} in ..\\clients\\{slug}\\client.yaml first: the AI needs to know what the business is.")
+
+    print(f"Read {len(sources)} document{'s' if len(sources) != 1 else ''}: {len(documents):,} characters.\n"
+          "Writing FAQ questions with the AI model. This costs a little and can take a minute...\n")
+    try:
+        reply = docimport.ask_model(settings, existing, documents)
+    except docimport.DocError as error:
+        stop(str(error))
+    except Exception as error:   # The OpenAI library has many error types: no internet, wrong key, no credit, unknown model
+        stop(f"The AI model could not be reached ({type(error).__name__}: {error}).\nCheck your internet, the API key and LLM_MODEL in .env. Nothing was changed.")
+
+    cards = docimport.new_cards(reply, existing)
+    if not cards:
+        stop("The documents had no new questions for faq.md. Nothing was changed.")
+    draft = folder / "faq-import.md"
+    draft.write_text(f"# Draft FAQ questions from: {', '.join(sources)}\n{docimport.cards_text(cards)}", encoding="utf-8")
+    print(docimport.cards_text(cards))
+    print(f"{len(cards)} new question{'s' if len(cards) != 1 else ''}. Check every price, time and number against the documents: the AI can make mistakes.")
+    if input("Add them to faq.md now? Type yes to add, or press Enter to keep them only in faq-import.md > ").strip().lower() not in ("yes", "y"):
+        print(f"\nNothing was added. The questions are in ..\\clients\\{slug}\\faq-import.md: edit them, copy the ones you want into faq.md, then delete that file.")
+        return
+    faq = folder / "faq.md"
+    old = packs.read_text(faq) if faq.is_file() else f"# {settings['name']}: Frequently Asked Questions\n"
+    faq.write_text(old.rstrip("\n") + "\n" + docimport.cards_text(cards), encoding="utf-8")
+    draft.unlink()
+    print(f"\nAdded {len(cards)} question{'s' if len(cards) != 1 else ''} to ..\\clients\\{slug}\\faq.md.")
+    found = packs.problems(slug)
+    if found:
+        stop(show_problems(slug, found))
+    print(f"No mistakes found. To use them, run:  .\\bot.ps1 use {slug}   then  .\\bot.ps1 chat")
 
 
 def cmd_check(words):
@@ -293,7 +418,27 @@ def end(processes):
         process.wait(timeout=10)
 
 
-COMMANDS = {"list": cmd_list, "new": cmd_new, "use": cmd_use, "check": cmd_check, "test": cmd_test, "chat": cmd_chat, "whatsapp": cmd_whatsapp}
+def cmd_site(words):
+    """Start the demo website on this computer only. Nobody else on the network or the internet can open it."""
+    if port_busy(SITE_PORT):
+        stop(f"Something is already running at http://localhost:{SITE_PORT}, maybe the site in another window. Press Ctrl+C there, then try again.")
+    print(f"The Atlas Hub website is starting at http://localhost:{SITE_PORT}\n"
+          "Open that address in your browser. The first account you create becomes the admin.\n"
+          "Press Ctrl+C here to stop it.\n")
+    process = subprocess.Popen([sys.executable, "-m", "uvicorn", "web.app:app", "--app-dir", str(ROOT / "src"), "--host", "127.0.0.1",
+                                "--port", str(SITE_PORT), "--no-access-log", "--log-level", "warning"], env=CHILD_ENV)
+    try:
+        wait_for(lambda: port_busy(SITE_PORT), [process], 60, "The website did not start. The reason should be in the lines above.")
+        if "--no-browser" not in words:
+            import webbrowser
+            webbrowser.open(f"http://localhost:{SITE_PORT}")
+    except SystemExit:
+        end([process])
+        raise
+    run_until_stopped([process])
+
+
+COMMANDS = {"list": cmd_list, "new": cmd_new, "import": cmd_import, "use": cmd_use, "check": cmd_check, "test": cmd_test, "chat": cmd_chat, "whatsapp": cmd_whatsapp, "site": cmd_site}
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)

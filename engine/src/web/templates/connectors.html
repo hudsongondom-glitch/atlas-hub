@@ -1,0 +1,16 @@
+{% extends "app_base.html" %}
+{% block title %}Connectors{% endblock %}
+{% block content %}
+<h1>Connectors</h1>
+<p class="lead">Each connector links your assistant to one channel. Switch them on one at a time. They all use the same knowledge.</p>
+<div class="grid-3">
+  {% for c, status in cards %}
+  <div class="card connector-card {{ '' if c.available else 'soon' }}">
+    <div class="connector-head"><span class="icon big">{{ c.icon }}</span>{% if c.available %}{% include "_status.html" %}{% else %}<span class="status status-soon">Coming soon</span>{% endif %}</div>
+    <h3>{{ c.name }}</h3>
+    <p class="small">{{ c.summary }}</p>
+    {% if c.available %}<a class="btn {{ 'btn-ghost' if status != 'off' }}" href="/app/connectors/{{ c.kind }}">{{ 'Manage' if status != 'off' else 'Set up' }}</a>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -90,11 +90,23 @@ def handle(message):
         except Exception as error:
             print(f"The bot failed: {type(error).__name__}")
             reply = ERROR_REPLY
+        else:
+            record(reply)
     elif message.get("type") == "reaction":   # A thumbs-up needs no reply
         return
     else:
         reply = TEXT_ONLY
     send(sender, reply)
+
+
+def record(reply):
+    """Count the message for the website's Activity page. Only a count: no phone number, no text. Never stops a reply."""
+    try:
+        from web import store
+        handover = reply in CLIENT["handover"]["message"].values() or CLIENT["handover"]["person"].split()[-1].lower() in reply.lower()
+        store.record(CLIENT["slug"], "whatsapp", handover)
+    except Exception as error:
+        print(f"Could not count the message: {type(error).__name__}")
 
 
 def send(to, text):

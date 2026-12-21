@@ -1,0 +1,41 @@
+{% extends "app_base.html" %}
+{% block title %}Activity{% endblock %}
+{% block content %}
+<h1>Activity</h1>
+<p class="lead">What your assistant did for you in the last {{ stats.days }} days. Only real customer messages count, not your own tests.</p>
+<div class="stats">
+  <div class="stat"><span class="stat-num">{{ stats.total }}</span><span class="stat-label">customer messages</span></div>
+  <div class="stat"><span class="stat-num">{{ stats.answered }}</span><span class="stat-label">answered by the assistant</span></div>
+  <div class="stat"><span class="stat-num">{{ stats.after_hours }}</span><span class="stat-label">came in after hours</span></div>
+  <div class="stat"><span class="stat-num">{{ stats.handovers }}</span><span class="stat-label">passed to your staff</span></div>
+</div>
+{% if not has_hours %}<p class="small">Set your <a href="/app/hours">opening hours</a> to count after-hours messages.</p>{% endif %}
+
+<div class="card">
+  <h2>Messages per day (last 14 days)</h2>
+  <div class="bars" role="img" aria-label="Messages per day">
+    {% for day, n in stats.per_day %}
+    <div class="bar-col" title="{{ day }}: {{ n }} message{{ '' if n == 1 else 's' }}">
+      <span class="bar-val">{{ n if n else '' }}</span>
+      <div class="bar" style="height: {{ (n / peak * 100)|round }}%"></div>
+      <span class="bar-day">{{ day[8:] }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>By channel</h2>
+    {% if stats.per_channel %}
+    <ul class="plain">{% for ch, n in stats.per_channel.items() %}<li><strong>{{ n }}</strong> on {{ {'whatsapp': 'WhatsApp', 'webchat': 'website bubble'}.get(ch, ch) }}</li>{% endfor %}</ul>
+    {% else %}<p class="muted">No customer messages yet. Connect a channel to start.</p>{% endif %}
+  </div>
+  <div class="card">
+    <h2>Time saved</h2>
+    <p class="stat-num">{{ (stats.minutes_saved / 60)|round(1) }} hours</p>
+    <p class="small muted">Estimate: 2 minutes of staff time for each question answered. Your own tests so far: {{ stats.tests }}.</p>
+  </div>
+</div>
+<p class="small muted">We count messages only. Customers' phone numbers and what they wrote are never stored.</p>
+{% endblock %}

@@ -1,0 +1,2 @@
+{% if flash %}<div class="flash flash-{{ flash[0] }}" role="status">{{ flash[1] }}</div>{% endif %}
+{% if errors %}<div class="flash flash-error" role="alert"><strong>Please fix this:</strong><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}

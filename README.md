@@ -9,6 +9,7 @@ Two fictional sample clients are included:
 ## Guides
 
 - [Quickstart](docs/QUICKSTART.md): the 5 commands used most
+- [Demo website](docs/WEBSITE.md): sign up, set up a business, try it and connect channels in the browser
 - [User guide](docs/USER-GUIDE.md): daily use, adding a client, secrets and troubleshooting
 - [Client pack reference](docs/CLIENT-PACK-REFERENCE.md): every setting explained
 - [WhatsApp setup](docs/whatsapp-plan.md): connecting a Meta test number
@@ -40,12 +41,14 @@ It needs an OpenAI key in the environment variable `OpenAI_Learn`. After that, o
 | Command | What it does |
 |---|---|
 | `.\bot.ps1 list` | Shows all clients and which one is active |
-| `.\bot.ps1 new <name>` | Creates a client from the template |
+| `.\bot.ps1 new <name>` | Creates a client from a few questions, or from a filled-in intake form with `-From` |
+| `.\bot.ps1 import <name> <files>` | Turns a business's price list, menu or web page into FAQ questions |
 | `.\bot.ps1 use <name>` | Switches to a client |
 | `.\bot.ps1 check` | Looks for mistakes in the client's files |
 | `.\bot.ps1 test` | Runs the client's tests and prints a pass/fail table |
 | `.\bot.ps1 chat` | Opens the chat screen |
 | `.\bot.ps1 whatsapp` | Starts WhatsApp and gives Meta the new address by itself |
+| `.\bot.ps1 site` | Opens the demo website at http://localhost:8080 (see [WEBSITE.md](docs/WEBSITE.md)) |
 
 The test checks cover key facts only, so a speaker should read the replies that are not in English.
 
@@ -67,11 +70,13 @@ Copy `.env.example` to `.env` and change the values. Any provider with an OpenAI
 
 Start it with `.\bot.ps1 whatsapp`. One test number serves one client at a time: whichever is active.
 
-The webhook's own tests use fake messages and need no Meta account:
+These tests use fakes instead of Meta and the AI model, so they are free and need no accounts:
 
 ```powershell
 .\.venv\Scripts\python tests\test_webhook.py
 .\.venv\Scripts\python tests\test_meta_address.py
+.\.venv\Scripts\python tests\test_onboard.py
+.\.venv\Scripts\python tests\test_import.py
 ```
 
 ## Next step

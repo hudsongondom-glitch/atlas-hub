@@ -1,0 +1,36 @@
+{% extends "app_base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<h1>Hello, {{ user.name.split()[0] }} 👋</h1>
+<p class="lead">Here is how <strong>{{ biz.name }}</strong>'s assistant is doing.</p>
+
+{% set next_step = steps|rejectattr('done')|first %}
+{% if next_step %}
+<div class="card next-step">
+  <div>
+    <p class="eyebrow">Next step</p>
+    <h2>{{ next_step.title }}</h2>
+    <p class="muted">{% if next_step.key == 'documents' %}Upload a price list, menu or web page, so your assistant knows more. You can also skip this.{% elif next_step.key == 'test' %}Ask the questions your customers ask, and check the answers before anyone else sees them.{% else %}Switch on the demo phone to see what customers will see, or connect your real WhatsApp number.{% endif %}</p>
+  </div>
+  <a class="btn btn-big" href="{{ next_step.url }}">Continue</a>
+</div>
+{% else %}
+<div class="card next-step done-card"><div><p class="eyebrow">All set</p><h2>Your assistant is ready 🎉</h2><p class="muted">Keep your prices up to date on the Knowledge page, and check Activity to see what it did for you.</p></div></div>
+{% endif %}
+
+<h2 class="section">Last {{ stats.days }} days</h2>
+<div class="stats">
+  <div class="stat"><span class="stat-num">{{ stats.answered }}</span><span class="stat-label">questions answered</span></div>
+  <div class="stat"><span class="stat-num">{{ stats.after_hours }}</span><span class="stat-label">after hours</span></div>
+  <div class="stat"><span class="stat-num">{{ stats.handovers }}</span><span class="stat-label">passed to your staff</span></div>
+  <div class="stat"><span class="stat-num">{{ (stats.minutes_saved / 60)|round(1) }} h</span><span class="stat-label">staff time saved (about)</span></div>
+</div>
+{% if not stats.total %}<p class="muted small">Numbers appear here once customers write to you on a connected channel. Your own tests are not counted.</p>{% endif %}
+
+<h2 class="section">Channels</h2>
+<div class="connector-list">
+  {% for c, status in connectors %}
+  <a class="connector-row" href="/app/connectors/{{ c.kind }}"><span class="icon">{{ c.icon }}</span><span>{{ c.name }}</span>{% include "_status.html" %}</a>
+  {% endfor %}
+</div>
+{% endblock %}

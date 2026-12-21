@@ -16,6 +16,7 @@ import webhook
 sent = []                                                    # Replies land here instead of going to Meta
 webhook.send = lambda to, text: sent.append((to, text))
 webhook.answer = lambda question: f"answer to: {question}"   # Stand-in for the real bot
+webhook.record = lambda reply: None                          # Don't count test messages on the website
 client = TestClient(webhook.app)
 
 
