@@ -1,0 +1,89 @@
+{% extends "app_base.html" %}
+{% block title %}{{ c.name }}{% endblock %}
+{% block content %}
+<p class="small"><a href="/app/connectors">← All connectors</a></p>
+<div class="connector-title"><span class="icon big">{{ c.icon }}</span><h1>{{ c.name }}</h1>{% include "_status.html" %}</div>
+<p class="lead">{{ c.summary }}</p>
+
+{% if c.kind == 'whatsapp-demo' %}
+<div class="try-layout">
+  <div>
+    {% if status == 'off' %}
+    <div class="card"><p>The demo phone shows a WhatsApp chat with your assistant, exactly as a customer sees it. It is free and needs no Meta account.</p>
+      <form method="post" action="/app/connectors/{{ c.kind }}/on"><button class="btn btn-big">Switch on the demo phone</button></form></div>
+    {% else %}
+    <div class="phone wa" data-chat data-endpoint="/api/ask">
+      <div class="phone-top"><span class="avatar">{{ biz.name[0] }}</span><div><strong>{{ biz.name }}</strong><small>business account</small></div></div>
+      <div class="chat-log" aria-live="polite"><div class="note-bubble">Messages are answered by {{ biz.name }}'s assistant.</div></div>
+      <form class="chat-form"><input name="message" placeholder="Message" autocomplete="off" maxlength="1000"><button aria-label="Send">➤</button></form>
+    </div>
+    {% endif %}
+  </div>
+  <aside class="card soft small">
+    <h3>Showing it to a customer?</h3>
+    <ol><li>Hand them the laptop and ask them to write like on WhatsApp.</li><li>Try a question in Shona.</li><li>Ask for a discount: it should pass you to {{ biz.settings.handover.person if biz.settings.handover else 'your staff' }}.</li></ol>
+    <p class="muted">Demo messages are not counted in Activity.</p>
+    {% if status != 'off' %}<form method="post" action="/app/connectors/{{ c.kind }}/off"><button class="btn btn-ghost btn-small">Switch off</button></form>{% endif %}
+  </aside>
+</div>
+
+{% elif c.kind == 'whatsapp' %}
+<div class="grid-2">
+  <div class="card">
+    <h2>1. Your Meta settings</h2>
+    <p class="small">From your Meta developer app (step 2 of the WhatsApp setup guide). They are saved only in <code>engine\.env</code> on this computer, never in the website's database. Leave a box empty to keep what is saved.</p>
+    <form method="post" action="/app/connectors/{{ c.kind }}/save" class="stack" autocomplete="off">
+      {% for f in c.fields %}
+      <label>{{ f.label }} {% if extra.saved[f.name] %}<span class="status status-live">✓ saved</span>{% endif %}
+        <input name="{{ f.name }}" type="{{ 'password' if f.secret else 'text' }}" value="{{ '' if f.secret else extra['values'].get(f.name, '') }}" placeholder="{{ '••••••••  (saved)' if f.secret and extra.saved[f.name] else f.placeholder }}">
+        <small class="muted">{{ f.help_text }}</small></label>
+      {% endfor %}
+      <button class="btn">Save</button>
+    </form>
+  </div>
+  <div class="stack">
+    <div class="card">
+      <h2>2. Test the connection</h2>
+      <p class="small">Asks Meta whether the number ID and token work. Free.</p>
+      {% if extra.settings.display_number %}<p>✓ Connected to <strong>{{ extra.settings.display_number }}</strong></p>{% endif %}
+      <form method="post" action="/app/connectors/{{ c.kind }}/test"><button class="btn btn-ghost">Test connection</button></form>
+    </div>
+    <div class="card">
+      <h2>3. Switch it on</h2>
+      <p class="small">Meta's free test number answers for one business at a time. Switching on here makes it answer for <strong>{{ biz.name }}</strong>.</p>
+      {% if status == 'live' %}
+      <p>Now start it on this laptop, in PowerShell in the <code>engine</code> folder:</p>
+      <pre class="code">.\bot.ps1 whatsapp</pre>
+      <p class="small muted">Leave that window open. It gives Meta the new address by itself. Messages from customers are counted in Activity.</p>
+      <form method="post" action="/app/connectors/{{ c.kind }}/off"><button class="btn btn-ghost btn-small">Switch off</button></form>
+      {% else %}
+      <form method="post" action="/app/connectors/{{ c.kind }}/on"><button class="btn">Switch on for {{ biz.name }}</button></form>
+      {% endif %}
+    </div>
+    <p class="small muted">Meta allows about 1,000 free service messages a month per number. After that, Meta charges. Check Meta's current prices before going live.</p>
+  </div>
+</div>
+
+{% elif c.kind == 'webchat' %}
+<div class="grid-2">
+  <div class="card">
+    {% if status == 'off' %}
+    <h2>Add a chat button to your website</h2>
+    <p>Visitors click the bubble and get answers from the same knowledge as WhatsApp.</p>
+    <form method="post" action="/app/connectors/{{ c.kind }}/on"><button class="btn btn-big">Switch on the chat bubble</button></form>
+    {% else %}
+    <h2>Put this on your website</h2>
+    <p class="small">Ask whoever looks after your website to paste this line just before <code>&lt;/body&gt;</code>. In this demo it only works while this laptop runs the site.</p>
+    <pre class="code" data-copy>{{ extra.snippet }}</pre>
+    <button type="button" class="btn btn-ghost btn-small" data-copy-btn>Copy</button>
+    <form method="post" action="/app/connectors/{{ c.kind }}/off" class="inline"><button class="btn btn-ghost btn-small">Switch off</button></form>
+    {% endif %}
+  </div>
+  <div class="card soft">
+    <h2>See it on a sample page</h2>
+    <p class="small">A made-up web page for {{ biz.name }} with the bubble in the corner.</p>
+    {% if status == 'off' %}<p class="muted small">Switch the bubble on first.</p>{% else %}<a class="btn" href="{{ extra.preview_url }}" target="_blank" rel="noopener">Open the sample page ↗</a>{% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

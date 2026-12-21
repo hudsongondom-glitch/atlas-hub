@@ -1,0 +1,26 @@
+{% extends "app_base.html" %}
+{% block title %}Try your assistant{% endblock %}
+{% block content %}
+<h1>Try your assistant</h1>
+<p class="lead">Ask it what your customers ask. If an answer is wrong or missing, fix it on the <a href="/app/knowledge">Knowledge</a> page and ask again.</p>
+<div class="try-layout">
+  <div class="chatbox card" data-chat data-endpoint="/api/ask">
+    <div class="chat-log" aria-live="polite">
+      <div class="bubble bot">Hi! I'm the {{ biz.name }} assistant. What would you like to know?</div>
+    </div>
+    <div class="suggestions">{% for s in suggestions %}<button type="button" data-suggest>{{ s }}</button>{% endfor %}</div>
+    <form class="chat-form"><input name="message" placeholder="Type a customer question" autocomplete="off" maxlength="1000" autofocus><button aria-label="Send">➤</button></form>
+  </div>
+  <aside class="card soft small">
+    <h3>Good things to try</h3>
+    <ul>
+      <li>A price question, in English and in Shona</li>
+      <li>Your opening hours on a Sunday</li>
+      <li>Something it shouldn't answer, like a discount</li>
+      <li>A rude or tricky message</li>
+    </ul>
+    <p class="muted">Your tests are not counted in Activity. Each reply uses the AI model and costs a fraction of a cent.</p>
+    <a class="btn btn-small" href="/app/connectors">Happy? Connect a channel →</a>
+  </aside>
+</div>
+{% endblock %}

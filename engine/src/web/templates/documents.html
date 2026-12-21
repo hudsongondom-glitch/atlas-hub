@@ -1,0 +1,37 @@
+{% extends "app_base.html" %}
+{% block title %}Add documents{% endblock %}
+{% block content %}
+<h1>Add your documents</h1>
+<p class="lead">Upload a price list, menu, flyer or your website. We read it and suggest new questions and answers for your assistant. Nothing is added until you tick it.</p>
+
+{% if draft %}
+<section id="review" class="card">
+  <h2>Check the new questions ({{ draft|length }})</h2>
+  <p class="small">Read every price, time and number against your documents: the AI can make mistakes. Untick anything that is wrong, or correct it in the box.</p>
+  <form method="post" action="/app/documents/add" class="stack">
+    {% for card in draft %}
+    <div class="review-card">
+      <label class="check"><input type="checkbox" name="pick" value="{{ loop.index0 }}" checked> Add this one</label>
+      <input name="q{{ loop.index0 }}" value="{{ card.question }}" aria-label="Question">
+      <textarea name="a{{ loop.index0 }}" rows="3" aria-label="Answer">{{ card.answer }}</textarea>
+    </div>
+    {% endfor %}
+    <div class="row"><button class="btn">Add the ticked questions</button><button class="btn btn-ghost" formaction="/app/documents/skip">Throw these away</button></div>
+  </form>
+</section>
+{% else %}
+<form method="post" action="/app/documents" enctype="multipart/form-data" class="card stack" data-busy="Reading your documents and writing questions. This can take up to a minute...">
+  <label class="dropzone">
+    <input type="file" name="files" multiple accept="{{ types }}">
+    <span class="dz-text">📄 <strong>Choose files</strong> or drag them here</span>
+    <small class="muted">PDF, Word, text, CSV or HTML, up to 10 MB each</small>
+  </label>
+  <label>Or paste a web address<input name="urls" type="url" placeholder="https://your-business.co.zw"></label>
+  <p class="small muted">Reading uses the AI model once and costs a few cents.</p>
+  <div class="row">
+    <button class="btn btn-big">Find questions</button>
+  </div>
+</form>
+<form method="post" action="/app/documents/skip" class="skip"><button class="link">Skip this step for now →</button></form>
+{% endif %}
+{% endblock %}

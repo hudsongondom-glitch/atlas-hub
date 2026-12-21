@@ -1,0 +1,26 @@
+{% extends "app_base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<h1>All businesses</h1>
+<p class="lead">Every client pack in <code>clients/</code>, including ones made with <code>bot.ps1</code>. Only you (the first account) can see this page.</p>
+<div class="table-wrap card">
+<table class="table">
+  <thead><tr><th>Business</th><th>Owner</th><th>Ready?</th><th>Channels</th><th>Messages (30 days)</th><th>After hours</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <td><strong>{{ r.info.name }}</strong><br><small class="muted">{{ r.info.slug }}</small></td>
+    <td>{% if r.owner %}{{ r.owner.owner_name }}<br><small class="muted">{{ r.owner.owner_email }}</small>{% else %}<span class="muted">made with bot.ps1</span>{% endif %}</td>
+    <td>{% if r.problems %}<span class="status status-off" title="{{ r.problems|join(' ') }}">{{ r.problems|length }} to fix</span>{% else %}<span class="status status-live">✓ Ready</span>{% endif %}</td>
+    <td>{% for c, status in r.connectors %}<span title="{{ c.name }}: {{ status }}">{{ c.icon }}</span> {% else %}<span class="muted">none</span>{% endfor %}</td>
+    <td>{{ r.stats.total }}</td>
+    <td>{{ r.stats.after_hours }}</td>
+    <td><form method="post" action="/admin/open/{{ r.info.slug }}"><button class="btn btn-small btn-ghost">Open</button></form></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<h2 class="section">Accounts</h2>
+<ul class="plain">{% for u in users %}<li>{{ u.name }} · {{ u.email }}{% if u.is_admin %} · admin{% endif %}</li>{% endfor %}</ul>
+{% endblock %}

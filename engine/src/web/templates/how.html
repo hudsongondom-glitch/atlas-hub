@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}How it works{% endblock %}
+{% block content %}
+<article class="prose">
+  <h1>How Atlas Hub works</h1>
+  <p class="lead">A plain explanation of what your assistant does, what it doesn't do, and what happens to your information.</p>
+
+  <h2>1. It learns from your own information</h2>
+  <p>You tell us about your business: opening hours, address, prices, how customers can pay, delivery. You can also upload a price list, a menu or your website. We turn this into a list of questions and answers, which you can read and change at any time on the <em>Knowledge</em> page.</p>
+
+  <h2>2. It answers only from that information</h2>
+  <p>When a customer writes, the assistant looks up the closest answers in your list and replies in a short WhatsApp style, in the customer's language. It does not make up prices or promises. If the answer is not in your list, it says so and tells the customer how to reach your staff.</p>
+
+  <h2>3. It hands over to a person</h2>
+  <p>Some questions need a human: discounts, complaints, a customer's own order. You choose who takes over and how customers reach them. For businesses that give health, legal, immigration or money advice there is a <em>strict mode</em>, where the assistant never advises and always passes personal cases to a person.</p>
+
+  <h2>4. You connect your channels</h2>
+  <p>Each channel is a <em>connector</em>: WhatsApp, a chat bubble for your website, and later Facebook Messenger, Instagram and SMS. You switch each one on or off separately, and see its status on the <em>Connectors</em> page.</p>
+
+  <h2>5. You see what it did for you</h2>
+  <p>The <em>Activity</em> page counts how many questions it answered, how many came in after hours, and how many it passed to your staff. We count messages only: we don't keep customers' phone numbers or what they wrote.</p>
+
+  <h2>What it can't do (yet)</h2>
+  <ul>
+    <li>Read photos, voice notes or documents that customers send. It asks them to type instead.</li>
+    <li>Take payments, book appointments or check stock. These are on our roadmap.</li>
+    <li>Know anything you haven't told it. Keep your prices up to date on the Knowledge page.</li>
+  </ul>
+  <p><a class="btn" href="{{ '/app' if user else '/signup' }}">{{ 'Go to my dashboard' if user else 'Try it free' }}</a></p>
+</article>
+{% endblock %}

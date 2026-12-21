@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="auth-card card">
+  <h1>Welcome back</h1>
+  <form method="post" action="/signin" class="stack">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label>Email<input name="email" type="email" value="{{ values.email or '' }}" autocomplete="email" required autofocus></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn btn-big">Sign in</button>
+  </form>
+  <p class="small">New here? <a href="/signup">Create an account</a></p>
+  <p class="small muted">Forgot your password? In this demo, ask the person who runs the site to make you a new account.</p>
+</div>
+{% endblock %}

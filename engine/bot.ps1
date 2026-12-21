@@ -21,9 +21,10 @@ Usage:  .\bot.ps1 <command>
   test             Run the active client's tests
   chat             Open the chat screen for the active client
   whatsapp         Start WhatsApp for the active client
+  site             Open the demo website at http://localhost:8080 (sign up, set up a business, connectors)
 "@
 
-$commands = "list", "new", "import", "use", "check", "test", "chat", "whatsapp"
+$commands = "list", "new", "import", "use", "check", "test", "chat", "whatsapp", "site"
 if ($Command -eq "help") { Write-Host $help; exit 0 }
 if ($Command -notin $commands) {
     Write-Host "There is no command called '$Command'.`n"

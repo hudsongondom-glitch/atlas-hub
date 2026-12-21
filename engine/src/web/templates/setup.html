@@ -1,0 +1,105 @@
+{% extends "app_base.html" %}
+{% block title %}Set up your business{% endblock %}
+{% block content %}
+<h1>{{ 'Add another business' if biz else 'Set up your assistant' }}</h1>
+<p class="lead">Answer a few questions about your business. Your assistant uses your answers to reply to customers. You can change everything later.</p>
+
+{% if not from_form %}
+<details class="card soft">
+  <summary>Prefer to fill in a form first? Upload the intake form instead</summary>
+  <p class="small">Download the <a href="/app/setup/intake-form.txt">blank intake form</a>, fill it in (on paper with a customer, or in Notepad), then upload it here. We'll put the answers into the steps below for you to check.</p>
+  <form method="post" action="/app/setup/form" enctype="multipart/form-data" class="row">
+    <input type="file" name="form_file" accept=".txt" required>
+    <button class="btn btn-small">Read my form</button>
+  </form>
+</details>
+{% endif %}
+
+<form method="post" action="/app/setup" class="wizard" data-wizard novalidate {% if errors or from_form %}data-filled="1"{% endif %}>
+  <ol class="wizard-steps" aria-label="Steps">
+    <li data-step-tab="0">Business</li><li data-step-tab="1">Hours and place</li><li data-step-tab="2">Prices</li><li data-step-tab="3">Handover</li><li data-step-tab="4">More answers</li><li data-step-tab="5">Check</li>
+  </ol>
+
+  <fieldset data-step="0">
+    <legend>About your business</legend>
+    <label>Business name<input name="name" value="{{ values.name }}" placeholder="{{ questions.name[3] }}" required></label>
+    <label>What does it do, and where?<input name="description" value="{{ values.description }}" placeholder="{{ questions.description[3] }}" required>
+      <small class="muted">One sentence.</small></label>
+    <label>What type of business is it?<input name="business_type" value="{{ values.business_type }}" placeholder="{{ questions.business_type[3] }}" required>
+      <small class="muted">A few words, for example "a tuk-tuk dealer" or "a pharmacy".</small></label>
+    <div class="label">Which languages do your customers write in?</div>
+    {% set chosen = values.languages.split(',')|map('trim')|list if values.languages else ['English', 'Shona'] %}
+    <div class="checks">
+      {% for lang in languages %}<label class="check"><input type="checkbox" name="language" value="{{ lang }}" {% if lang in chosen %}checked{% endif %}> {{ lang }}</label>{% endfor %}
+    </div>
+    <label>Other languages<input name="other_languages" value="{{ chosen|reject('in', languages)|join(', ') }}" placeholder="For example: Polish"></label>
+  </fieldset>
+
+  <fieldset data-step="1">
+    <legend>Opening hours and address</legend>
+    <p class="small muted">Your assistant tells customers these hours, and we use them to count messages that arrive after hours.</p>
+    {% if blank_hours %}<p class="small">Your form's hours are in the box below the table. Fill in the table too, so we can count after-hours messages.</p>{% endif %}
+    <table class="hours-table">
+      {% for day in days %}{% set t = default_hours[day] %}
+      <tr><th>{{ day }}</th>
+        <td><input type="time" name="open_{{ day }}" value="{{ t[0] if t else '' }}" aria-label="{{ day }} opens"></td>
+        <td>to</td>
+        <td><input type="time" name="close_{{ day }}" value="{{ t[1] if t else '' }}" aria-label="{{ day }} closes"></td>
+        <td><label class="check"><input type="checkbox" name="closed_{{ day }}" data-closed {% if not t and not blank_hours %}checked{% endif %}> Closed</label></td></tr>
+      {% endfor %}
+    </table>
+    <label>Anything else about your hours?<input name="hours_notes" placeholder="For example: closed on public holidays" value="{{ values.hours_notes }}"></label>
+    <label>Address<textarea name="location" rows="2" placeholder="{{ questions.location[3] }}">{{ values.location }}</textarea>
+      <small class="muted">Add parking or landmarks if useful.</small></label>
+  </fieldset>
+
+  <fieldset data-step="2">
+    <legend>Prices and payment</legend>
+    <label>Main prices<textarea name="prices" rows="3" placeholder="{{ questions.prices[3] }}">{{ values.prices }}</textarea>
+      <small class="muted">Write the currency next to each price. You can upload a full price list in the next part.</small></label>
+    <label>How can customers pay?<input name="payment" value="{{ values.payment }}" placeholder="{{ questions.payment[3] }}"></label>
+    <label>Delivery, returns or warranty<textarea name="delivery" rows="2" placeholder="{{ questions.delivery[3] }}">{{ values.delivery }}</textarea>
+      <small class="muted">Leave empty if it doesn't apply.</small></label>
+    <label>Currency of your prices<input name="currency" value="{{ values.currency }}" placeholder="USD"></label>
+  </fieldset>
+
+  <fieldset data-step="3">
+    <legend>When a person should take over</legend>
+    <label>Who takes over when the assistant can't answer?<input name="person" value="{{ values.person }}" placeholder="{{ questions.person[3] }}" required>
+      <small class="muted">For example "a salesperson" or "our pharmacist".</small></label>
+    <label>How does a customer reach that person?<input name="contact" value="{{ values.contact }}" placeholder="{{ questions.contact[3] }}" required>
+      <small class="muted">A phone number, email or visit that really works, and when.</small></label>
+    <label>One question the assistant should NOT answer<input name="unknown" value="{{ values.unknown }}" placeholder="{{ questions.unknown[3] }}">
+      <small class="muted">Something you want a person to handle. We use it to test your assistant.</small></label>
+    <div class="label">Do you give health, legal, immigration or money advice?</div>
+    <div class="checks">
+      <label class="check"><input type="radio" name="strict" value="no" {% if values.strict != 'yes' %}checked{% endif %}> No</label>
+      <label class="check"><input type="radio" name="strict" value="yes" {% if values.strict == 'yes' %}checked{% endif %}> Yes: never advise, always pass personal cases to a person</label>
+    </div>
+  </fieldset>
+
+  <fieldset data-step="4">
+    <legend>More questions your customers ask</legend>
+    <p class="small muted">Optional. Add any question and its answer. You can add more later.</p>
+    <div data-pairs>
+      {% for q, a in values.extra_pairs or [('', '')] %}
+      <div class="pair"><input name="extra_q" value="{{ q }}" placeholder="Question, for example: Do you cut timber to size?"><textarea name="extra_a" rows="2" placeholder="Answer">{{ a }}</textarea></div>
+      {% endfor %}
+    </div>
+    <button type="button" class="btn btn-ghost btn-small" data-add-pair>+ Add another question</button>
+  </fieldset>
+
+  <fieldset data-step="5">
+    <legend>Check and create</legend>
+    <p>Check your answers. Press <em>Back</em> to change anything.</p>
+    <dl class="summary" data-summary></dl>
+    <button class="btn btn-big">Create my assistant</button>
+  </fieldset>
+
+  <div class="wizard-nav">
+    <button type="button" class="btn btn-ghost" data-back>Back</button>
+    <span class="muted small" data-step-count></span>
+    <button type="button" class="btn" data-next>Next</button>
+  </div>
+</form>
+{% endblock %}

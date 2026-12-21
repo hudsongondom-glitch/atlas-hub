@@ -1,0 +1,19 @@
+{% extends "app_base.html" %}
+{% block title %}Opening hours{% endblock %}
+{% block content %}
+<h1>Opening hours</h1>
+<p class="lead">We use these to count how many customers write when you are closed. Times are in {{ timezone.replace('_', ' ') }} time.</p>
+{% if not has_hours %}<div class="flash flash-warn">No hours saved yet, so no message counts as after hours. Check the times below and press Save.</div>{% endif %}
+<form method="post" action="/app/hours" class="card stack">
+  <table class="hours-table">
+    {% for day in days %}{% set t = current[day] %}
+    <tr><th>{{ day }}</th>
+      <td><input type="time" name="open_{{ day }}" value="{{ t[0] if t else '' }}" aria-label="{{ day }} opens"></td><td>to</td>
+      <td><input type="time" name="close_{{ day }}" value="{{ t[1] if t else '' }}" aria-label="{{ day }} closes"></td>
+      <td><label class="check"><input type="checkbox" name="closed_{{ day }}" data-closed {% if not t %}checked{% endif %}> Closed</label></td></tr>
+    {% endfor %}
+  </table>
+  <div><button class="btn">Save</button></div>
+</form>
+<p class="small muted">What the assistant tells customers about your hours is on the <a href="/app/knowledge">Knowledge</a> page.</p>
+{% endblock %}

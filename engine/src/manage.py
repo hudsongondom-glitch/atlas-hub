@@ -19,7 +19,7 @@ from packs import CLIENTS_DIR, ROOT, TEMPLATE
 
 ENV_FILE = ROOT / ".env"
 GRAPH_URL = "https://graph.facebook.com/v27.0"
-CHAT_PORT, WEBHOOK_PORT = 8501, 8000
+CHAT_PORT, WEBHOOK_PORT, SITE_PORT = 8501, 8000, 8080
 CHILD_ENV = {**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8"}
 
 
@@ -418,7 +418,27 @@ def end(processes):
         process.wait(timeout=10)
 
 
-COMMANDS = {"list": cmd_list, "new": cmd_new, "import": cmd_import, "use": cmd_use, "check": cmd_check, "test": cmd_test, "chat": cmd_chat, "whatsapp": cmd_whatsapp}
+def cmd_site(words):
+    """Start the demo website on this computer only. Nobody else on the network or the internet can open it."""
+    if port_busy(SITE_PORT):
+        stop(f"Something is already running at http://localhost:{SITE_PORT}, maybe the site in another window. Press Ctrl+C there, then try again.")
+    print(f"The Atlas Hub website is starting at http://localhost:{SITE_PORT}\n"
+          "Open that address in your browser. The first account you create becomes the admin.\n"
+          "Press Ctrl+C here to stop it.\n")
+    process = subprocess.Popen([sys.executable, "-m", "uvicorn", "web.app:app", "--app-dir", str(ROOT / "src"), "--host", "127.0.0.1",
+                                "--port", str(SITE_PORT), "--no-access-log", "--log-level", "warning"], env=CHILD_ENV)
+    try:
+        wait_for(lambda: port_busy(SITE_PORT), [process], 60, "The website did not start. The reason should be in the lines above.")
+        if "--no-browser" not in words:
+            import webbrowser
+            webbrowser.open(f"http://localhost:{SITE_PORT}")
+    except SystemExit:
+        end([process])
+        raise
+    run_until_stopped([process])
+
+
+COMMANDS = {"list": cmd_list, "new": cmd_new, "import": cmd_import, "use": cmd_use, "check": cmd_check, "test": cmd_test, "chat": cmd_chat, "whatsapp": cmd_whatsapp, "site": cmd_site}
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)

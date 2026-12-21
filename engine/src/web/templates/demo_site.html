@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ info.name }} (sample page)</title>
+  <style>
+    body { margin: 0; font-family: Georgia, serif; color: #222; background: #faf7f2; }
+    header { background: #2d3a2e; color: #fff; padding: 28px 8vw; }
+    header h1 { margin: 0; font-size: 2rem; }
+    main { padding: 32px 8vw; max-width: 760px; line-height: 1.6; }
+    .banner { background: #fff3cd; padding: 8px 8vw; font: 14px system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <div class="banner">Sample page made by Atlas Hub to preview the chat bubble. This is not a real website.</div>
+  <header><h1>{{ info.name }}</h1><p>{{ info.settings.description or '' }}</p></header>
+  <main>
+    <h2>Welcome</h2>
+    <p>This is a pretend home page for {{ info.name }}. Imagine your own photos, products and contact details here.</p>
+    <p>Look at the bottom right corner: that is the chat bubble. Click it and ask a question, the way a visitor would.</p>
+  </main>
+  <script src="{{ base }}/widget.js" data-business="{{ info.slug }}" defer></script>
+</body>
+</html>
