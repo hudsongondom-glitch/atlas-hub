@@ -9,6 +9,7 @@ Two fictional sample clients are included:
 ## Guides
 
 - [Quickstart](docs/QUICKSTART.md): the 5 commands used most
+- [Demo website](docs/WEBSITE.md): sign up, set up a business, try it and connect channels in the browser
 - [User guide](docs/USER-GUIDE.md): daily use, adding a client, secrets and troubleshooting
 - [Client pack reference](docs/CLIENT-PACK-REFERENCE.md): every setting explained
 - [WhatsApp setup](docs/whatsapp-plan.md): connecting a Meta test number
@@ -47,6 +48,7 @@ It needs an OpenAI key in the environment variable `OpenAI_Learn`. After that, o
 | `.\bot.ps1 test` | Runs the client's tests and prints a pass/fail table |
 | `.\bot.ps1 chat` | Opens the chat screen |
 | `.\bot.ps1 whatsapp` | Starts WhatsApp and gives Meta the new address by itself |
+| `.\bot.ps1 site` | Opens the demo website at http://localhost:8080 (see [WEBSITE.md](docs/WEBSITE.md)) |
 
 The test checks cover key facts only, so a speaker should read the replies that are not in English.
 
