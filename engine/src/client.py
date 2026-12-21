@@ -1,4 +1,4 @@
-"""Loads the active client pack: the folder in clients/ named by ACTIVE_CLIENT in .env."""
+"""Loads client packs: the folders in clients/. CLIENT is the active one, named by ACTIVE_CLIENT in .env."""
 import os
 
 from dotenv import load_dotenv
@@ -21,5 +21,20 @@ def load(slug):
     return {**settings, "slug": slug, "folder": CLIENTS_DIR / slug}
 
 
+def active_slug():
+    """The folder name in ACTIVE_CLIENT, or an empty string if it isn't set."""
+    return os.getenv("ACTIVE_CLIENT", "").strip()
+
+
 load_dotenv(ROOT / ".env")
-CLIENT = load(os.getenv("ACTIVE_CLIENT", "").strip())
+_active = None
+
+
+def __getattr__(name):
+    """CLIENT is read only when a file first uses it. The website serves many clients and may have no ACTIVE_CLIENT at all."""
+    global _active
+    if name == "CLIENT":
+        if _active is None:
+            _active = load(active_slug())
+        return _active
+    raise AttributeError(f"module 'client' has no attribute '{name}'")
